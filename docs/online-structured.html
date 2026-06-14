@@ -533,6 +533,7 @@ It extracts the fenced Student and Toolkit turns from a collector record, then c
         const t = themes[theme] || themes.default;
 
         return `.ai-chat-page {
+  width: 100%;
   background: ${t.page};
   color: ${t.text};
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -547,8 +548,10 @@ It extracts the fenced Student and Toolkit turns from a collector record, then c
 }
 
 .ai-chat-page .ai-chat-window {
+  width: min(100%, 860px);
   max-width: 860px;
-  margin: 0 auto;
+  margin-inline: auto;
+  margin-block: 0;
   padding: 1rem;
   background: ${t.window};
   border: 1px solid ${t.line};
@@ -563,6 +566,17 @@ It extracts the fenced Student and Toolkit turns from a collector record, then c
 .ai-chat-page .ai-chat-turn {
   display: grid;
   gap: 0.35rem;
+  max-width: 85%;
+}
+
+.ai-chat-page .ai-chat-turn--user,
+.ai-chat-page .ai-chat-user {
+  justify-self: end;
+}
+
+.ai-chat-page .ai-chat-turn--chatbot,
+.ai-chat-page .ai-chat-chatbot {
+  justify-self: start;
 }
 
 .ai-chat-page .ai-chat-role {
@@ -582,10 +596,12 @@ It extracts the fenced Student and Toolkit turns from a collector record, then c
   color: inherit;
 }
 
+.ai-chat-page .ai-chat-turn--user .ai-chat-bubble,
 .ai-chat-page .ai-chat-user .ai-chat-bubble {
   background: ${t.user};
 }
 
+.ai-chat-page .ai-chat-turn--chatbot .ai-chat-bubble,
 .ai-chat-page .ai-chat-chatbot .ai-chat-bubble {
   background: ${t.chatbot};
 }
@@ -682,6 +698,7 @@ It extracts the fenced Student and Toolkit turns from a collector record, then c
   text-underline-offset: 0.12em;
 }
 
+.ai-chat-page .ai-chat-turn--chatbot .ai-chat-bubble a,
 .ai-chat-page .ai-chat-chatbot .ai-chat-bubble a {
   color: ${theme === 'dark' ? '#79c0ff' : t.user === '#ffffff' ? '#1d4ed8' : t.user};
 }
@@ -695,6 +712,7 @@ It extracts the fenced Student and Toolkit turns from a collector record, then c
   border-radius: 5px;
 }
 
+.ai-chat-page .ai-chat-turn--user .ai-chat-bubble code,
 .ai-chat-page .ai-chat-user .ai-chat-bubble code {
   background: rgba(255, 255, 255, 0.22);
 }
@@ -750,6 +768,11 @@ It extracts the fenced Student and Toolkit turns from a collector record, then c
   height: auto;
   border-radius: 0.5rem;
   margin: 0 0 0.7em;
+}
+
+@media (max-width: 520px) {
+  .ai-chat-page .ai-chat-turn { max-width: 100%; }
+  .ai-chat-page .ai-chat-window { padding: 0.75rem; }
 }`;
       }
 
@@ -760,7 +783,7 @@ It extracts the fenced Student and Toolkit turns from a collector record, then c
       function renderChat(turns) {
         const parts = turns.map(turn => {
           const label = turn.label || (turn.role === 'user' ? 'User' : 'Chatbot');
-          const cls = turn.role === 'user' ? 'ai-chat-user' : 'ai-chat-chatbot';
+          const cls = turn.role === 'user' ? 'ai-chat-turn--user ai-chat-user' : 'ai-chat-turn--chatbot ai-chat-chatbot';
           return `    <section class="ai-chat-turn ${cls}">
       <div class="ai-chat-role">${escapeHtml(label)}</div>
       <div class="ai-chat-bubble">
