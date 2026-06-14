@@ -873,3 +873,42 @@ button[hidden] {
   background: rgba(0, 0, 0, 0.04);
   font-weight: 700;
 }
+
+
+/* ---- online converter: keep generated chat colours isolated inside preview ---- */
+.preview-area .ai-chat-page .ai-chat-bubble h1,
+.preview-area .ai-chat-page .ai-chat-bubble h2,
+.preview-area .ai-chat-page .ai-chat-bubble h3,
+.preview-area .ai-chat-page .ai-chat-bubble h4,
+.preview-area .ai-chat-page .ai-chat-bubble h5,
+.preview-area .ai-chat-page .ai-chat-bubble h6,
+.preview-area .ai-chat-page .ai-chat-bubble th,
+.preview-area .ai-chat-page .ai-chat-bubble td {
+  color: inherit;
+}
+
+
+/* ---- online converter: keep generated Markdown element colours isolated inside preview ---- */
+.preview-area .ai-chat-page .ai-chat-bubble p,
+.preview-area .ai-chat-page .ai-chat-bubble h1,
+.preview-area .ai-chat-page .ai-chat-bubble h2,
+.preview-area .ai-chat-page .ai-chat-bubble h3,
+.preview-area .ai-chat-page .ai-chat-bubble h4,
+.preview-area .ai-chat-page .ai-chat-bubble h5,
+.preview-area .ai-chat-page .ai-chat-bubble h6,
+.preview-area .ai-chat-page .ai-chat-bubble strong,
+.preview-area .ai-chat-page .ai-chat-bubble b,
+.preview-area .ai-chat-page .ai-chat-bubble em,
+.preview-area .ai-chat-page .ai-chat-bubble i,
+.preview-area .ai-chat-page .ai-chat-bubble ul,
+.preview-area .ai-chat-page .ai-chat-bubble ol,
+.preview-area .ai-chat-page .ai-chat-bubble li,
+.preview-area .ai-chat-page .ai-chat-bubble blockquote,
+.preview-area .ai-chat-page .ai-chat-bubble table,
+.preview-area .ai-chat-page .ai-chat-bubble thead,
+.preview-area .ai-chat-page .ai-chat-bubble tbody,
+.preview-area .ai-chat-page .ai-chat-bubble tr,
+.preview-area .ai-chat-page .ai-chat-bubble th,
+.preview-area .ai-chat-page .ai-chat-bubble td {
+  color: inherit;
+}
