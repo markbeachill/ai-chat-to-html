@@ -135,6 +135,8 @@ You can choose chat-style HTML or Word-friendly HTML.</textarea>
         </div>
       </section>
 
+    <script src="https://cdn.jsdelivr.net/npm/markdown-it@14.1.0/dist/markdown-it.min.js"></script>
+
     <script>
       const USER_MARKER = '# **[USER]**';
       const CHATBOT_MARKER = '# **[CHATBOT]**';
@@ -219,239 +221,44 @@ You can choose chat-style HTML or Word-friendly HTML.</textarea>
         return turns;
       }
 
-      function normaliseImages(markdown) {
-        return markdown.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (match, alt, target) => {
-          const trimmed = target.trim();
-          if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) return match;
-          return `[Image present in original chat — not included${alt ? ': ' + alt : ''}]`;
+      function createMarkdownRenderer() {
+        if (!window.markdownit) return null;
+
+        const md = window.markdownit({
+          html: false,
+          linkify: true,
+          typographer: false,
+          breaks: false
         });
+
+        const defaultImageRenderer = md.renderer.rules.image || function(tokens, idx, options, env, self) {
+          return self.renderToken(tokens, idx, options);
+        };
+
+        md.renderer.rules.image = function(tokens, idx, options, env, self) {
+          const token = tokens[idx];
+          const srcIndex = token.attrIndex('src');
+          const src = srcIndex >= 0 ? String(token.attrs[srcIndex][1]).trim() : '';
+          const alt = token.content || '';
+
+          if (/^https?:\/\//i.test(src)) {
+            return defaultImageRenderer(tokens, idx, options, env, self);
+          }
+
+          return escapeHtml(`[Image present in original chat — not included${alt ? ': ' + alt : ''}]`);
+        };
+
+        return md;
       }
 
-      function inlineMarkdown(text) {
-        let value = escapeHtml(text);
-        value = value.replace(/`([^`]+)`/g, '<code>$1</code>');
-        value = value.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-        value = value.replace(/\*([^*]+)\*/g, '<em>$1</em>');
-        value = value.replace(/!\[([^\]]*)\]\((https?:\/\/[^)]+)\)/g, '<img src="$2" alt="$1">');
-        value = value.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
-        return value;
-      }
+      const CHAT_MARKDOWN = createMarkdownRenderer();
 
       function markdownToHtml(markdown) {
-        markdown = normaliseImages(markdown);
-        const lines = markdown.split(/\r?\n/);
-        let output = '';
-        let paragraph = [];
-        let inCode = false;
-        let code = [];
-        let listType = null;
-        let currentItem = null;
-
-        function flushParagraph() {
-          if (paragraph.length) {
-            output += `<p>${inlineMarkdown(paragraph.join(' ').trim())}</p>\n`;
-            paragraph = [];
-          }
+        if (!CHAT_MARKDOWN) {
+          return '<p>[Markdown parser unavailable. Check the markdown-it dependency or use the local Python route.]</p>';
         }
 
-        function renderLooseBlocks(blocks) {
-          const cleaned = blocks.map(block => block.trim()).filter(Boolean);
-          if (!cleaned.length) return '';
-
-          if (cleaned.length === 1) {
-            return inlineMarkdown(cleaned[0]);
-          }
-
-          return cleaned
-            .map(block => `<p>${inlineMarkdown(block.replace(/\n+/g, ' ').trim())}</p>`)
-            .join('');
-        }
-
-        function openList(type) {
-          flushParagraph();
-
-          if (listType && listType !== type) {
-            closeList();
-          }
-
-          if (!listType) {
-            output += `<${type}>\n`;
-            listType = type;
-          }
-        }
-
-        function startListItem(type, content) {
-          openList(type);
-          closeListItem();
-          currentItem = {
-            type,
-            blocks: [content]
-          };
-        }
-
-        function addListContinuation(line) {
-          if (!currentItem) return false;
-
-          if (!line.trim()) {
-            if (currentItem.blocks[currentItem.blocks.length - 1] !== '') {
-              currentItem.blocks.push('');
-            }
-            return true;
-          }
-
-          if (currentItem.blocks.length && currentItem.blocks[currentItem.blocks.length - 1] === '') {
-            currentItem.blocks[currentItem.blocks.length - 1] = line.trim();
-          } else {
-            currentItem.blocks[currentItem.blocks.length - 1] += '\n' + line.trim();
-          }
-
-          return true;
-        }
-
-        function closeListItem() {
-          if (currentItem) {
-            output += `<li>${renderLooseBlocks(currentItem.blocks)}</li>\n`;
-            currentItem = null;
-          }
-        }
-
-        function closeList() {
-          closeListItem();
-
-          if (listType) {
-            output += `</${listType}>\n`;
-            listType = null;
-          }
-        }
-
-        function looksLikeTableRow(line) {
-          const trimmed = line.trim();
-          return trimmed.includes('|') && /^\|?.+\|.+\|?$/.test(trimmed);
-        }
-
-        function looksLikeSeparatorRow(line) {
-          const trimmed = line.trim().replace(/^\|/, '').replace(/\|$/, '');
-          if (!trimmed.includes('|')) return false;
-          return trimmed.split('|').every(cell => /^:?-{3,}:?$/.test(cell.trim()));
-        }
-
-        function splitTableRow(line) {
-          return line
-            .trim()
-            .replace(/^\|/, '')
-            .replace(/\|$/, '')
-            .split('|')
-            .map(cell => cell.trim());
-        }
-
-        function renderTable(startIndex) {
-          const header = splitTableRow(lines[startIndex]);
-          const bodyRows = [];
-          let i = startIndex + 2;
-
-          while (i < lines.length && looksLikeTableRow(lines[i].trim()) && !looksLikeSeparatorRow(lines[i])) {
-            const row = splitTableRow(lines[i]);
-            while (row.length < header.length) row.push('');
-            bodyRows.push(row.slice(0, header.length));
-            i += 1;
-          }
-
-          let table = '<table>\n<thead>\n<tr>';
-          table += header.map(cell => `<th>${inlineMarkdown(cell)}</th>`).join('');
-          table += '</tr>\n</thead>\n<tbody>\n';
-
-          for (const row of bodyRows) {
-            table += '<tr>';
-            table += row.map(cell => `<td>${inlineMarkdown(cell)}</td>`).join('');
-            table += '</tr>\n';
-          }
-
-          table += '</tbody>\n</table>\n';
-          output += table;
-          return i - 1;
-        }
-
-        for (let i = 0; i < lines.length; i += 1) {
-          const line = lines[i];
-          const trimmed = line.trim();
-
-          if (trimmed.startsWith('```')) {
-            flushParagraph();
-            closeList();
-
-            if (inCode) {
-              output += `<pre><code>${escapeHtml(code.join('\n'))}</code></pre>\n`;
-              code = [];
-              inCode = false;
-            } else {
-              inCode = true;
-            }
-            continue;
-          }
-
-          if (inCode) {
-            code.push(line);
-            continue;
-          }
-
-          if (
-            i + 1 < lines.length &&
-            looksLikeTableRow(line) &&
-            looksLikeSeparatorRow(lines[i + 1])
-          ) {
-            flushParagraph();
-            closeList();
-            i = renderTable(i);
-            continue;
-          }
-
-          const bullet = trimmed.match(/^[-*]\s+(.+)$/);
-          if (bullet) {
-            startListItem('ul', bullet[1]);
-            continue;
-          }
-
-          const ordered = trimmed.match(/^\d+\.\s+(.+)$/);
-          if (ordered) {
-            startListItem('ol', ordered[1]);
-            continue;
-          }
-
-          if (listType) {
-            if (!trimmed || /^\s+/.test(line)) {
-              addListContinuation(line);
-              continue;
-            }
-
-            closeList();
-          }
-
-          if (!trimmed) {
-            flushParagraph();
-            continue;
-          }
-
-          const heading = trimmed.match(/^(#{1,6})\s+(.+)$/);
-          if (heading) {
-            flushParagraph();
-            const level = heading[1].length;
-            output += `<h${level}>${inlineMarkdown(heading[2])}</h${level}>\n`;
-            continue;
-          }
-
-          if (trimmed.startsWith('>')) {
-            flushParagraph();
-            output += `<blockquote><p>${inlineMarkdown(trimmed.replace(/^>\s?/, ''))}</p></blockquote>\n`;
-            continue;
-          }
-
-          paragraph.push(line);
-        }
-
-        if (inCode) output += `<pre><code>${escapeHtml(code.join('\n'))}</code></pre>\n`;
-        closeList();
-        flushParagraph();
-        return output.trim();
+        return CHAT_MARKDOWN.render(markdown).trim();
       }
 
       function wordStyles(styleName) {
@@ -507,13 +314,13 @@ You can choose chat-style HTML or Word-friendly HTML.</textarea>
           .replace(/<ol>/g, `<ol style="${s.ol}">`)
           .replace(/<li>/g, `<li style="${s.li}">`)
           .replace(/<table>/g, '<table style="border-collapse:collapse; margin:0 0 10px 0; width:100%;">')
-          .replace(/<th>/g, '<th style="border:1.5px solid #666666; padding:4px 6px; font-family:Calibri,Arial,sans-serif; font-size:10pt; font-weight:bold; text-align:left; background:#f2f2f2;">')
-          .replace(/<td>/g, '<td style="border:1.5px solid #666666; padding:4px 6px; font-family:Calibri,Arial,sans-serif; font-size:10pt; text-align:left; vertical-align:top;">')
+          .replace(/<th(?:\s+[^>]*)?>/g, '<th style="border:1.5px solid #666666; padding:4px 6px; font-family:Calibri,Arial,sans-serif; font-size:10pt; font-weight:bold; text-align:left; background:#f2f2f2;">')
+          .replace(/<td(?:\s+[^>]*)?>/g, '<td style="border:1.5px solid #666666; padding:4px 6px; font-family:Calibri,Arial,sans-serif; font-size:10pt; text-align:left; vertical-align:top;">')
           .replace(/<h[1-6]>/g, `<p style="${s.heading}">`)
           .replace(/<\/h[1-6]>/g, '</p>')
-          .replace(/<code>/g, '<code style="font-family:Consolas,monospace; font-size:10pt;">')
-          .replace(/<a /g, '<a style="color:#0563c1; text-decoration:underline;" ')
-          .replace(/<img /g, '<img style="max-width:100%; height:auto;" ');
+          .replace(/<code(?:\s+[^>]*)?>/g, '<code style="font-family:Consolas,monospace; font-size:10pt;">')
+          .replace(/<a(?:\s+[^>]*)?>/g, match => match.replace('<a', '<a style="color:#0563c1; text-decoration:underline;"'))
+          .replace(/<img(?:\s+[^>]*)?>/g, match => match.replace('<img', '<img style="max-width:100%; height:auto;"'));
       }
 
       function chatCss(theme) {

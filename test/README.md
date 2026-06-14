@@ -18,3 +18,7 @@ It is designed to catch common browser-parser failures, especially:
 Maths markup is intentionally included only as a limitation check. The online converter is not expected to render LaTeX/MathJax at this stage.
 
 The generated chat wrapper should use `div.ai-chat-page`, not `main.ai-chat-page`, so snippets can be embedded safely inside pages that already have a `<main>` element.
+
+The regression file also includes a compact two-hyphen table separator such as `| -- |` and a right-aligned separator such as `| -------: |`, because these previously failed in the online parser.
+
+The online route now uses `markdown-it` with raw HTML disabled. Regression checks should include dangerous links, data URI images, raw HTML outside code blocks, HTML inside fenced code blocks, autolinked URLs, and unterminated fences.

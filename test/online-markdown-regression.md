@@ -121,8 +121,51 @@ It includes another small table:
 | A | 10 |
 | B | 20 |
 
+
+
+Here is a compact separator table. This catches table separators that use two hyphens and right-aligned columns:
+
+| ID | Type of mistake | Quantity |
+| -- | --------------- | -------: |
+| 1  | Subject-verb agreement | 2 |
+| 2  | Clarity | 1 |
+| 3  | Word choice | 1 |
+
 And another numbered list:
 
 1. One
 2. Two
 3. Three
+
+
+## Adversarial Markdown cases
+
+Raw HTML outside code blocks should be escaped, not rendered as live HTML:
+
+<script>alert("raw html should not run")</script>
+
+A dangerous Markdown link should not become an active `javascript:` link:
+
+[do not run this](javascript:alert("bad-link"))
+
+A data URI image should be replaced by the project image placeholder:
+
+![data image should not render](data:image/svg+xml,<svg/onload=alert("bad-image")>)
+
+A normal autolink should become a link if `linkify` is enabled:
+
+https://example.com/test-path?source=regression
+
+HTML inside a fenced code block should remain visible code:
+
+```html
+<section>
+  <p>This is an HTML example inside a code block.</p>
+</section>
+```
+
+An unterminated code fence should remain code to the end of the turn:
+
+```js
+const example = "<script>not live html</script>";
+console.log(example);
