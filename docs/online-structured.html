@@ -514,8 +514,8 @@ It extracts the fenced Student and Toolkit turns from a collector record, then c
           .replace(/<ol>/g, `<ol style="${s.ol}">`)
           .replace(/<li>/g, `<li style="${s.li}">`)
           .replace(/<table>/g, '<table style="border-collapse:collapse; margin:0 0 10px 0; width:100%;">')
-          .replace(/<th>/g, '<th style="border:1px solid #999999; padding:4px 6px; font-family:Calibri,Arial,sans-serif; font-size:10pt; font-weight:bold; text-align:left; background:#f2f2f2;">')
-          .replace(/<td>/g, '<td style="border:1px solid #999999; padding:4px 6px; font-family:Calibri,Arial,sans-serif; font-size:10pt; text-align:left; vertical-align:top;">')
+          .replace(/<th>/g, '<th style="border:1.5px solid #666666; padding:4px 6px; font-family:Calibri,Arial,sans-serif; font-size:10pt; font-weight:bold; text-align:left; background:#f2f2f2;">')
+          .replace(/<td>/g, '<td style="border:1.5px solid #666666; padding:4px 6px; font-family:Calibri,Arial,sans-serif; font-size:10pt; text-align:left; vertical-align:top;">')
           .replace(/<h[1-6]>/g, `<p style="${s.heading}">`)
           .replace(/<\/h[1-6]>/g, '</p>')
           .replace(/<code>/g, '<code style="font-family:Consolas,monospace; font-size:10pt;">')
@@ -665,7 +665,7 @@ It extracts the fenced Student and Toolkit turns from a collector record, then c
 
 .ai-chat-page .ai-chat-bubble th,
 .ai-chat-page .ai-chat-bubble td {
-  border: 1px solid ${t.line};
+  border: 1.5px solid ${theme === 'dark' ? '#667085' : '#9aa3b2'};
   padding: 6px 8px;
   text-align: left;
   vertical-align: top;

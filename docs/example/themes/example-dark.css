@@ -32,7 +32,7 @@
 .ai-chat-window {
   width: 100%; max-width: 760px;
   background: var(--ai-window);
-  border: 1px solid var(--ai-border);
+  border: 1.5px solid #667085;
   border-radius: var(--ai-radius);
   overflow: hidden;
   box-shadow: 0 0 0 1px rgba(0,0,0,0.3), 0 16px 40px rgba(0,0,0,0.45);
@@ -58,9 +58,9 @@
 .ai-chat-turn--chatbot .ai-chat-bubble a { color: #79c0ff; }
 .ai-chat-bubble code { font-family: var(--ai-mono); font-size: 0.88em; background: rgba(125,133,144,0.22); padding: 0.12em 0.36em; border-radius: 5px; }
 .ai-chat-turn--user .ai-chat-bubble code { background: rgba(255,255,255,0.2); }
-.ai-chat-bubble pre { background: var(--ai-code-bg); color: var(--ai-code-text); padding: 14px 16px; border-radius: 10px; overflow-x: auto; margin: 0 0 0.7em; border: 1px solid var(--ai-border); }
+.ai-chat-bubble pre { background: var(--ai-code-bg); color: var(--ai-code-text); padding: 14px 16px; border-radius: 10px; overflow-x: auto; margin: 0 0 0.7em; border: 1.5px solid #667085; }
 .ai-chat-bubble pre code { background: none; padding: 0; font-size: 0.85em; color: inherit; white-space: pre; }
 .ai-chat-bubble table { border-collapse: collapse; margin: 0 0 0.7em; font-size: 0.92em; }
-.ai-chat-bubble th, .ai-chat-bubble td { border: 1px solid var(--ai-border); padding: 6px 10px; text-align: left; }
+.ai-chat-bubble th, .ai-chat-bubble td { border: 1.5px solid #667085; padding: 6px 10px; text-align: left; }
 @media (max-width: 520px) { .ai-chat-turn { max-width: 100%; } .ai-chat-log { padding: 16px; } }
 @media (prefers-reduced-motion: reduce) { .ai-chat-page * { animation: none !important; transition: none !important; } }

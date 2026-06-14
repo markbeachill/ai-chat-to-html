@@ -863,7 +863,7 @@ button[hidden] {
 
 .preview-area th,
 .preview-area td {
-  border: 1px solid var(--line, #d8dde7);
+  border: 1.5px solid #9aa3b2;
   padding: 6px 8px;
   text-align: left;
   vertical-align: top;
