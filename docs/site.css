@@ -912,3 +912,12 @@ button[hidden] {
 .preview-area .ai-chat-page .ai-chat-bubble td {
   color: inherit;
 }
+
+
+.download-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
+  margin: 1rem 0;
+}
