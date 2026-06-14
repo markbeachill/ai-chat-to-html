@@ -16,3 +16,5 @@ It is designed to catch common browser-parser failures, especially:
 - multiple user/chatbot turns being merged incorrectly
 
 Maths markup is intentionally included only as a limitation check. The online converter is not expected to render LaTeX/MathJax at this stage.
+
+The generated chat wrapper should use `div.ai-chat-page`, not `main.ai-chat-page`, so snippets can be embedded safely inside pages that already have a `<main>` element.

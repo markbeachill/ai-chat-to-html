@@ -270,13 +270,13 @@ def build_html(turns, css_href: str, title: str, math: bool = False) -> str:
 
 {start_marker}
 
-<main class="ai-chat-page">
+<div class="ai-chat-page">
   <div class="ai-chat-window">
     <div class="ai-chat-log">
 {turn_html}
     </div>
   </div>
-</main>
+</div>
 
 {end_marker}
 

@@ -768,13 +768,13 @@ It extracts the fenced Student and Toolkit turns from a collector record, then c
       </div>
     </section>`;
         });
-        return `<main class="ai-chat-page">
+        return `<div class="ai-chat-page">
   <div class="ai-chat-window">
   <div class="ai-chat-log">
 ${parts.join('\n\n')}
   </div>
   </div>
-</main>`;
+</div>`;
       }
 
       function renderWord(turns, styleName) {

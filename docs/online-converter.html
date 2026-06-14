@@ -762,13 +762,13 @@ You can choose chat-style HTML or Word-friendly HTML.</textarea>
     </section>`;
         });
 
-        return `<main class="ai-chat-page">
+        return `<div class="ai-chat-page">
   <div class="ai-chat-window">
   <div class="ai-chat-log">
 ${parts.join('\n\n')}
   </div>
   </div>
-</main>`;
+</div>`;
       }
 
       function renderWord(turns, styleName) {
