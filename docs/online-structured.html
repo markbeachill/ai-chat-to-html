@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Structured collector converter</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <p class="site-title">AI Chat to HTML</p>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap wrap-wide">
+      <p class="eyebrow">Hidden structured route</p>
+      <h1>Convert a Tutor Prompts collector record.</h1>
+      <p class="lead">Paste the structured test record produced by the Tutor Prompts output collector. This page extracts the Transcript section and converts Student/Toolkit turns into chat-style or Word-friendly output.</p>
+
+      <section class="converter-panel converter-options-panel compact-options-panel">
+        <div class="options-toolbar">
+          <h2>1. Choose options</h2>
+
+          <div class="compact-settings">
+            <div class="control-group">
+              <span class="control-label">Output</span>
+              <div class="segmented-control" role="group" aria-label="Output type">
+                <label><input type="radio" name="outputType" value="chat" checked><span>Chat</span></label>
+                <label><input type="radio" name="outputType" value="word"><span>Word</span></label>
+              </div>
+            </div>
+
+            <div class="control-group css-mode-group">
+              <label class="control-label" for="cssModeSelect">CSS</label>
+              <select id="cssModeSelect">
+                <option value="inline">Inline CSS</option>
+                <option value="separate">Separate file</option>
+              </select>
+              <input type="radio" name="cssMode" value="inline" checked hidden>
+              <input type="radio" name="cssMode" value="separate" hidden>
+            </div>
+
+            <div class="control-group chat-style-group">
+              <label class="control-label" for="chatStyle">Chat style</label>
+              <select id="chatStyle">
+                <option value="default">Default</option>
+                <option value="dark">Dark</option>
+                <option value="minimal">Minimal</option>
+                <option value="warm">Warm</option>
+              </select>
+            </div>
+
+            <div class="control-group word-style-group" hidden>
+              <label class="control-label" for="wordStyle">Word style</label>
+              <select id="wordStyle">
+                <option value="default">Default</option>
+                <option value="compact">Compact</option>
+                <option value="plain">Plain</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="compact-actions">
+            <button class="btn btn-primary" type="button" id="convertButton">Convert</button>
+            <button class="btn btn-ghost" type="button" id="clearButton">Clear</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="converter-grid converter-grid-after-options">
+        <section class="converter-panel">
+          <div class="converter-headline">
+            <h2>2. Paste structured record</h2>
+            <button class="btn btn-ghost btn-small" type="button" id="pasteButton">Paste from clipboard</button>
+          </div>
+          <p>Expected format: <code>## Transcript</code>, then headings such as <code>### Turn 1 — Student</code> and <code>### Turn 1 — Toolkit</code>, each followed by a four-backtick fenced block.</p>
+          <textarea id="sourceText" spellcheck="false"># Test record: demo — example
+
+## Metadata
+
+| Field | Value |
+|---|---|
+| Test code | demo |
+
+## Transcript
+
+### Turn 1 — Student
+````
+What does this structured converter do?
+````
+
+### Turn 1 — Toolkit
+````
+It extracts the fenced Student and Toolkit turns from a collector record, then converts them to HTML.
+````</textarea>
+        </section>
+
+        <section class="converter-panel">
+          <div class="converter-headline">
+            <h2>3. Preview</h2>
+            <p id="messageArea" class="status-line" role="status" aria-live="polite"></p>
+          </div>
+          <div id="previewArea" class="preview-frame preview-area" aria-label="Generated preview"></div>
+        </section>
+      </div>
+
+      <section class="converter-panel">
+        <div class="converter-headline">
+          <h2 id="copySectionTitle">4. Copy output</h2>
+          <p id="copyModeHint" class="status-line copy-mode-hint"></p>
+          <p id="wordPasteNote" class="status-line word-paste-note" hidden>Rich paste behaviour varies. LibreOffice often preserves more formatting from browser copy/paste than Microsoft Word. For Word, downloading the Word HTML file may be more reliable.</p>
+          <div class="converter-actions">
+            <button class="btn btn-primary btn-small" type="button" id="copyHtmlButton">Copy HTML</button>
+            <button class="btn btn-ghost btn-small" type="button" id="downloadWordHtmlButton" hidden>Download Word HTML</button>
+            <button class="btn btn-ghost btn-small" type="button" id="copyCssButton">Copy CSS</button>
+            <button class="btn btn-ghost btn-small" type="button" id="downloadCssButton">Download CSS</button>
+          </div>
+        </div>
+
+        <div class="output-layout">
+          <div>
+            <div class="source-output-head">
+              <label for="htmlOutput"><strong id="htmlOutputLabel">Generated HTML</strong></label>
+              <button class="btn btn-ghost btn-small" type="button" id="copySourceButton" hidden>Copy HTML source</button>
+            </div>
+            <textarea id="htmlOutput" class="generated-output" spellcheck="false" readonly></textarea>
+          </div>
+          <div id="cssOutputWrap" class="css-output-wrap">
+            <label for="cssOutput"><strong>Generated CSS</strong></label>
+            <textarea id="cssOutput" class="generated-output" spellcheck="false" readonly></textarea>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+      const WORD_BROWSER_CSS = {"default": "/* Word-friendly transcript styles (default) \u2014 browser view only.\n * Inline styles on each element are what survive a paste into Word; these\n * rules just tidy the browser view.\n */\nbody { background: #ffffff; margin: 24px; }\n.word-transcript { max-width: 680px; font-family: Calibri, Arial, sans-serif; }\n.wt { margin:0 0 18px 0; padding:0; }\n\n.wt-role { margin:0 0 6px 0; font-family:Arial,sans-serif; font-size:11pt; font-weight:bold; color:#444444; }\n.wt--user .wt-role { margin:0 0 6px 0; font-family:Arial,sans-serif; font-size:11pt; font-weight:bold; color:#1a4f8b; }\n.wt-body { margin:0; font-family:Calibri,Arial,sans-serif; font-size:11pt; color:#1a1a1a; line-height:1.5; }\n.wt-body p { margin:0 0 8px 0; }\n.wt-body ul, .wt-body ol { margin:0 0 8px 0; padding-left:22px; }\n.wt-body li { margin:0 0 3px 0; }\n.wt-body pre { margin:0 0 10px 0; padding:10px 12px; background:#f3f3f3; border:1px solid #cccccc; font-family:Consolas,monospace; font-size:10pt; white-space:pre-wrap; }\n.wt-body code { font-family:Consolas,monospace; font-size:10pt; background:#f3f3f3; }\n.wt-body pre code { background: none; }\n", "compact": "/* Word-friendly transcript styles (compact) \u2014 browser view only.\n * Inline styles on each element are what survive a paste into Word; these\n * rules just tidy the browser view.\n */\nbody { background: #ffffff; margin: 24px; }\n.word-transcript { max-width: 680px; font-family: Calibri, Arial, sans-serif; }\n.wt { margin:0 0 9px 0; padding:0; }\n.wt:last-child { border-bottom: none; }\n.wt-role { margin:0 0 2px 0; font-family:Arial,sans-serif; font-size:10pt; font-weight:bold; color:#444444; }\n.wt--user .wt-role { margin:0 0 2px 0; font-family:Arial,sans-serif; font-size:10pt; font-weight:bold; color:#1a4f8b; }\n.wt-body { margin:0; font-family:Calibri,Arial,sans-serif; font-size:10pt; color:#1a1a1a; line-height:1.35; }\n.wt-body p { margin:0 0 5px 0; }\n.wt-body ul, .wt-body ol { margin:0 0 5px 0; padding-left:20px; }\n.wt-body li { margin:0 0 1px 0; }\n.wt-body pre { margin:0 0 6px 0; padding:7px 9px; background:#f3f3f3; border:1px solid #cccccc; font-family:Consolas,monospace; font-size:9pt; white-space:pre-wrap; }\n.wt-body code { font-family:Consolas,monospace; font-size:9pt; background:#f3f3f3; }\n.wt-body pre code { background: none; }\n", "plain": "/* Word-friendly transcript styles (plain) \u2014 browser view only.\n * Inline styles on each element are what survive a paste into Word; these\n * rules just tidy the browser view.\n */\nbody { background: #ffffff; margin: 24px; }\n.word-transcript { max-width: 680px; font-family: Calibri, Arial, sans-serif; }\n.wt { margin:0 0 14px 0; padding:0; }\n.wt:last-child { border-bottom: none; }\n.wt-role { margin:0 0 4px 0; font-family:Calibri,Arial,sans-serif; font-size:11pt; font-weight:bold; color:#000000; }\n.wt--user .wt-role { margin:0 0 4px 0; font-family:Calibri,Arial,sans-serif; font-size:11pt; font-weight:bold; color:#000000; }\n.wt-body { margin:0; font-family:Calibri,Arial,sans-serif; font-size:11pt; color:#000000; line-height:1.5; }\n.wt-body p { margin:0 0 8px 0; }\n.wt-body ul, .wt-body ol { margin:0 0 8px 0; padding-left:22px; }\n.wt-body li { margin:0 0 3px 0; }\n.wt-body pre { margin:0 0 10px 0; padding:8px 10px; border:1px solid #cccccc; font-family:Consolas,monospace; font-size:10pt; white-space:pre-wrap; }\n.wt-body code { font-family:Consolas,monospace; font-size:10pt; }\n.wt-body pre code { background: none; }\n"};
+
+      const sourceText = document.getElementById('sourceText');
+      const previewArea = document.getElementById('previewArea');
+      const messageArea = document.getElementById('messageArea');
+      const htmlOutput = document.getElementById('htmlOutput');
+      const htmlOutputLabel = document.getElementById('htmlOutputLabel');
+      const cssOutput = document.getElementById('cssOutput');
+      const cssOutputWrap = document.getElementById('cssOutputWrap');
+      const chatStyle = document.getElementById('chatStyle');
+      const wordStyle = document.getElementById('wordStyle');
+      const cssModeSelect = document.getElementById('cssModeSelect');
+      const cssModeGroup = document.querySelector('.css-mode-group');
+      const chatStyleGroup = document.querySelector('.chat-style-group');
+      const wordStyleGroup = document.querySelector('.word-style-group');
+      const copySectionTitle = document.getElementById('copySectionTitle');
+      const copyHtmlButton = document.getElementById('copyHtmlButton');
+      const copySourceButton = document.getElementById('copySourceButton');
+      const downloadWordHtmlButton = document.getElementById('downloadWordHtmlButton');
+      const wordPasteNote = document.getElementById('wordPasteNote');
+      const copyCssButton = document.getElementById('copyCssButton');
+      const downloadCssButton = document.getElementById('downloadCssButton');
+      const copyModeHint = document.getElementById('copyModeHint');
+
+      function getRadio(name) {
+        const checked = document.querySelector(`input[name="${name}"]:checked`);
+        return checked ? checked.value : '';
+      }
+
+      function setRadio(name, value) {
+        document.querySelectorAll(`input[name="${name}"]`).forEach(input => {
+          input.checked = input.value === value;
+        });
+      }
+
+      function isWordMode() {
+        return getRadio('outputType') === 'word';
+      }
+
+      function escapeHtml(value) {
+        return String(value)
+          .replaceAll('&', '&amp;')
+          .replaceAll('<', '&lt;')
+          .replaceAll('>', '&gt;')
+          .replaceAll('"', '&quot;');
+      }
+
+      function parseStructuredRecord(text) {
+        const transcriptIndex = text.search(/^##\s+Transcript\s*$/mi);
+        const transcript = transcriptIndex >= 0 ? text.slice(transcriptIndex) : text;
+        const headingPattern = /^###\s+Turn\s+\d+\s+[—-]\s+([^\n\r]+)\s*$/gmi;
+        const turns = [];
+        const headings = [];
+        let match;
+
+        while ((match = headingPattern.exec(transcript)) !== null) {
+          headings.push({
+            roleLabel: match[1].trim(),
+            start: match.index,
+            afterHeading: headingPattern.lastIndex
+          });
+        }
+
+        for (let i = 0; i < headings.length; i += 1) {
+          const current = headings[i];
+          const nextStart = i + 1 < headings.length ? headings[i + 1].start : transcript.length;
+          const chunk = transcript.slice(current.afterHeading, nextStart);
+          const fence = chunk.match(/````\s*\n?([\s\S]*?)\n?````/);
+
+          if (!fence) continue;
+
+          const label = current.roleLabel.toLowerCase();
+          let role = null;
+          if (label.includes('student') || label.includes('user') || label.includes('human')) role = 'user';
+          if (label.includes('toolkit') || label.includes('chatbot') || label.includes('assistant') || label.includes('tutor')) role = 'chatbot';
+
+          if (!role) continue;
+
+          turns.push({
+            role,
+            label: role === 'user' ? 'Student' : 'Toolkit',
+            content: fence[1].trim()
+          });
+        }
+
+        return turns;
+      }
+
+      function normaliseImages(markdown) {
+        return markdown.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (match, alt, target) => {
+          const trimmed = target.trim();
+          if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) return match;
+          return `[Image present in original chat — not included${alt ? ': ' + alt : ''}]`;
+        });
+      }
+
+      function inlineMarkdown(text) {
+        let value = escapeHtml(text);
+        value = value.replace(/`([^`]+)`/g, '<code>$1</code>');
+        value = value.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        value = value.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+        value = value.replace(/!\[([^\]]*)\]\((https?:\/\/[^)]+)\)/g, '<img src="$2" alt="$1">');
+        value = value.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+        return value;
+      }
+
+      function markdownToHtml(markdown) {
+        markdown = normaliseImages(markdown);
+        const lines = markdown.split(/\r?\n/);
+        let output = '';
+        let paragraph = [];
+        let inCode = false;
+        let code = [];
+        let listType = null;
+        let currentItem = null;
+
+        function flushParagraph() {
+          if (paragraph.length) {
+            output += `<p>${inlineMarkdown(paragraph.join(' ').trim())}</p>\n`;
+            paragraph = [];
+          }
+        }
+
+        function renderLooseBlocks(blocks) {
+          const cleaned = blocks.map(block => block.trim()).filter(Boolean);
+          if (!cleaned.length) return '';
+
+          if (cleaned.length === 1) {
+            return inlineMarkdown(cleaned[0]);
+          }
+
+          return cleaned
+            .map(block => `<p>${inlineMarkdown(block.replace(/\n+/g, ' ').trim())}</p>`)
+            .join('');
+        }
+
+        function openList(type) {
+          flushParagraph();
+
+          if (listType && listType !== type) {
+            closeList();
+          }
+
+          if (!listType) {
+            output += `<${type}>\n`;
+            listType = type;
+          }
+        }
+
+        function startListItem(type, content) {
+          openList(type);
+          closeListItem();
+          currentItem = {
+            type,
+            blocks: [content]
+          };
+        }
+
+        function addListContinuation(line) {
+          if (!currentItem) return false;
+
+          if (!line.trim()) {
+            if (currentItem.blocks[currentItem.blocks.length - 1] !== '') {
+              currentItem.blocks.push('');
+            }
+            return true;
+          }
+
+          if (currentItem.blocks.length && currentItem.blocks[currentItem.blocks.length - 1] === '') {
+            currentItem.blocks[currentItem.blocks.length - 1] = line.trim();
+          } else {
+            currentItem.blocks[currentItem.blocks.length - 1] += '\n' + line.trim();
+          }
+
+          return true;
+        }
+
+        function closeListItem() {
+          if (currentItem) {
+            output += `<li>${renderLooseBlocks(currentItem.blocks)}</li>\n`;
+            currentItem = null;
+          }
+        }
+
+        function closeList() {
+          closeListItem();
+
+          if (listType) {
+            output += `</${listType}>\n`;
+            listType = null;
+          }
+        }
+
+        function looksLikeTableRow(line) {
+          const trimmed = line.trim();
+          return trimmed.includes('|') && /^\|?.+\|.+\|?$/.test(trimmed);
+        }
+
+        function looksLikeSeparatorRow(line) {
+          const trimmed = line.trim().replace(/^\|/, '').replace(/\|$/, '');
+          if (!trimmed.includes('|')) return false;
+          return trimmed.split('|').every(cell => /^:?-{3,}:?$/.test(cell.trim()));
+        }
+
+        function splitTableRow(line) {
+          return line
+            .trim()
+            .replace(/^\|/, '')
+            .replace(/\|$/, '')
+            .split('|')
+            .map(cell => cell.trim());
+        }
+
+        function renderTable(startIndex) {
+          const header = splitTableRow(lines[startIndex]);
+          const bodyRows = [];
+          let i = startIndex + 2;
+
+          while (i < lines.length && looksLikeTableRow(lines[i].trim()) && !looksLikeSeparatorRow(lines[i])) {
+            const row = splitTableRow(lines[i]);
+            while (row.length < header.length) row.push('');
+            bodyRows.push(row.slice(0, header.length));
+            i += 1;
+          }
+
+          let table = '<table>\n<thead>\n<tr>';
+          table += header.map(cell => `<th>${inlineMarkdown(cell)}</th>`).join('');
+          table += '</tr>\n</thead>\n<tbody>\n';
+
+          for (const row of bodyRows) {
+            table += '<tr>';
+            table += row.map(cell => `<td>${inlineMarkdown(cell)}</td>`).join('');
+            table += '</tr>\n';
+          }
+
+          table += '</tbody>\n</table>\n';
+          output += table;
+          return i - 1;
+        }
+
+        for (let i = 0; i < lines.length; i += 1) {
+          const line = lines[i];
+          const trimmed = line.trim();
+
+          if (trimmed.startsWith('```')) {
+            flushParagraph();
+            closeList();
+
+            if (inCode) {
+              output += `<pre><code>${escapeHtml(code.join('\n'))}</code></pre>\n`;
+              code = [];
+              inCode = false;
+            } else {
+              inCode = true;
+            }
+            continue;
+          }
+
+          if (inCode) {
+            code.push(line);
+            continue;
+          }
+
+          if (
+            i + 1 < lines.length &&
+            looksLikeTableRow(line) &&
+            looksLikeSeparatorRow(lines[i + 1])
+          ) {
+            flushParagraph();
+            closeList();
+            i = renderTable(i);
+            continue;
+          }
+
+          const bullet = trimmed.match(/^[-*]\s+(.+)$/);
+          if (bullet) {
+            startListItem('ul', bullet[1]);
+            continue;
+          }
+
+          const ordered = trimmed.match(/^\d+\.\s+(.+)$/);
+          if (ordered) {
+            startListItem('ol', ordered[1]);
+            continue;
+          }
+
+          if (listType) {
+            if (!trimmed || /^\s+/.test(line)) {
+              addListContinuation(line);
+              continue;
+            }
+
+            closeList();
+          }
+
+          if (!trimmed) {
+            flushParagraph();
+            continue;
+          }
+
+          const heading = trimmed.match(/^(#{1,6})\s+(.+)$/);
+          if (heading) {
+            flushParagraph();
+            const level = heading[1].length;
+            output += `<h${level}>${inlineMarkdown(heading[2])}</h${level}>\n`;
+            continue;
+          }
+
+          if (trimmed.startsWith('>')) {
+            flushParagraph();
+            output += `<blockquote><p>${inlineMarkdown(trimmed.replace(/^>\s?/, ''))}</p></blockquote>\n`;
+            continue;
+          }
+
+          paragraph.push(line);
+        }
+
+        if (inCode) output += `<pre><code>${escapeHtml(code.join('\n'))}</code></pre>\n`;
+        closeList();
+        flushParagraph();
+        return output.trim();
+      }
+
+      function wordStyles(styleName) {
+        const common = {
+          transcript: 'max-width:680px; font-family:Calibri,Arial,sans-serif;',
+          ul: 'margin:0 0 8px 0; padding-left:22px;',
+          ol: 'margin:0 0 8px 0; padding-left:22px;',
+          li: 'margin:0 0 3px 0;'
+        };
+
+        if (styleName === 'compact') {
+          return {
+            ...common,
+            turn: 'margin:0 0 9px 0; padding:0;',
+            roleUser: 'margin:0 0 2px 0; font-family:Arial,sans-serif; font-size:10pt; font-weight:bold; color:#1a4f8b;',
+            roleChatbot: 'margin:0 0 2px 0; font-family:Arial,sans-serif; font-size:10pt; font-weight:bold; color:#444444;',
+            body: 'margin:0; font-family:Calibri,Arial,sans-serif; font-size:10pt; color:#1a1a1a; line-height:1.35;',
+            p: 'margin:0 0 5px 0;',
+            heading: 'margin:0 0 5px 0; font-family:Calibri,Arial,sans-serif; font-weight:bold; color:#1a1a1a;'
+          };
+        }
+
+        if (styleName === 'plain') {
+          return {
+            ...common,
+            turn: 'margin:0 0 14px 0; padding:0;',
+            roleUser: 'margin:0 0 4px 0; font-family:Calibri,Arial,sans-serif; font-size:11pt; font-weight:bold; color:#000000;',
+            roleChatbot: 'margin:0 0 4px 0; font-family:Calibri,Arial,sans-serif; font-size:11pt; font-weight:bold; color:#000000;',
+            body: 'margin:0; font-family:Calibri,Arial,sans-serif; font-size:11pt; color:#000000; line-height:1.5;',
+            p: 'margin:0 0 8px 0;',
+            heading: 'margin:0 0 8px 0; font-family:Calibri,Arial,sans-serif; font-weight:bold; color:#000000;'
+          };
+        }
+
+        return {
+          ...common,
+          turn: 'margin:0 0 18px 0; padding:0;',
+          roleUser: 'margin:0 0 6px 0; font-family:Arial,sans-serif; font-size:11pt; font-weight:bold; color:#1a4f8b;',
+          roleChatbot: 'margin:0 0 6px 0; font-family:Arial,sans-serif; font-size:11pt; font-weight:bold; color:#444444;',
+          body: 'margin:0; font-family:Calibri,Arial,sans-serif; font-size:11pt; color:#1a1a1a; line-height:1.5;',
+          p: 'margin:0 0 8px 0;',
+          heading: 'margin:0 0 8px 0; font-family:Calibri,Arial,sans-serif; font-weight:bold; color:#1a1a1a;'
+        };
+      }
+
+      function markdownToWordHtml(markdown, styleName) {
+        const s = wordStyles(styleName);
+        const html = markdownToHtml(markdown);
+
+        return html
+          .replace(/<p>/g, `<p style="${s.p}">`)
+          .replace(/<ul>/g, `<ul style="${s.ul}">`)
+          .replace(/<ol>/g, `<ol style="${s.ol}">`)
+          .replace(/<li>/g, `<li style="${s.li}">`)
+          .replace(/<table>/g, '<table style="border-collapse:collapse; margin:0 0 10px 0; width:100%;">')
+          .replace(/<th>/g, '<th style="border:1px solid #999999; padding:4px 6px; font-family:Calibri,Arial,sans-serif; font-size:10pt; font-weight:bold; text-align:left; background:#f2f2f2;">')
+          .replace(/<td>/g, '<td style="border:1px solid #999999; padding:4px 6px; font-family:Calibri,Arial,sans-serif; font-size:10pt; text-align:left; vertical-align:top;">')
+          .replace(/<h[1-6]>/g, `<p style="${s.heading}">`)
+          .replace(/<\/h[1-6]>/g, '</p>')
+          .replace(/<code>/g, '<code style="font-family:Consolas,monospace; font-size:10pt;">')
+          .replace(/<a /g, '<a style="color:#0563c1; text-decoration:underline;" ')
+          .replace(/<img /g, '<img style="max-width:100%; height:auto;" ');
+      }
+
+      function chatCss(theme) {
+        const themes = {
+          default: { page: '#f6f7fb', window: '#ffffff', line: '#d8dde7', user: '#e7f0ff', chatbot: '#f4f6f9', text: '#172033', muted: '#5f6b7a' },
+          dark: { page: '#111827', window: '#172033', line: '#374151', user: '#1d4ed8', chatbot: '#273244', text: '#f9fafb', muted: '#cbd5e1' },
+          minimal: { page: '#ffffff', window: '#ffffff', line: '#e5e7eb', user: '#ffffff', chatbot: '#ffffff', text: '#111827', muted: '#6b7280' },
+          warm: { page: '#fbf7f2', window: '#fffaf5', line: '#ead8c8', user: '#fdebd3', chatbot: '#fff4e8', text: '#2b2118', muted: '#7a624e' }
+        };
+        const t = themes[theme] || themes.default;
+        return `.ai-chat-page {
+  background: ${t.page};
+  color: ${t.text};
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.55;
+}
+.ai-chat-window {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 1rem;
+  background: ${t.window};
+  border: 1px solid ${t.line};
+  border-radius: 1rem;
+}
+.ai-chat-log { display: grid; gap: 1rem; }
+.ai-chat-turn { display: grid; gap: 0.35rem; }
+.ai-chat-role {
+  color: ${t.muted};
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.ai-chat-bubble {
+  padding: 1rem;
+  border: 1px solid ${t.line};
+  border-radius: 0.85rem;
+}
+.ai-chat-user .ai-chat-bubble { background: ${t.user}; }
+.ai-chat-chatbot .ai-chat-bubble { background: ${t.chatbot}; }
+.ai-chat-bubble > :first-child { margin-top: 0; }
+.ai-chat-bubble > :last-child { margin-bottom: 0; }
+.ai-chat-bubble pre {
+  overflow-x: auto;
+  padding: 1rem;
+  border-radius: 0.65rem;
+  background: #111827;
+  color: #f9fafb;
+}
+.ai-chat-bubble img { max-width: 100%; height: auto; border-radius: 0.5rem; }`;
+      }
+
+      function wordCss(styleName) {
+        return WORD_BROWSER_CSS[styleName] || WORD_BROWSER_CSS.default;
+      }
+
+      function renderChat(turns) {
+        const parts = turns.map(turn => {
+          const label = turn.label || (turn.role === 'user' ? 'User' : 'Chatbot');
+          const cls = turn.role === 'user' ? 'ai-chat-user' : 'ai-chat-chatbot';
+          return `    <section class="ai-chat-turn ${cls}">
+      <div class="ai-chat-role">${escapeHtml(label)}</div>
+      <div class="ai-chat-bubble">
+        ${markdownToHtml(turn.content).replace(/\n/g, '\n        ')}
+      </div>
+    </section>`;
+        });
+        return `<main class="ai-chat-page">
+  <div class="ai-chat-window">
+  <div class="ai-chat-log">
+${parts.join('\n\n')}
+  </div>
+  </div>
+</main>`;
+      }
+
+      function renderWord(turns, styleName) {
+        const s = wordStyles(styleName);
+        const parts = turns.map(turn => {
+          const label = turn.label || (turn.role === 'user' ? 'User' : 'Chatbot');
+          const cls = turn.role === 'user' ? 'wt--user' : 'wt--chatbot';
+          const roleStyle = turn.role === 'user' ? s.roleUser : s.roleChatbot;
+          return `  <div class="wt ${cls}" style="${s.turn}">
+    <p class="wt-role" style="${roleStyle}">${escapeHtml(label)}</p>
+    <div class="wt-body" style="${s.body}">
+      ${markdownToWordHtml(turn.content, styleName).replace(/\n/g, '\n      ')}
+    </div>
+  </div>`;
+        });
+        return `<div class="word-transcript" style="${s.transcript}">
+${parts.join('\n')}
+</div>`;
+      }
+
+      function updateModeControls() {
+        const wordMode = isWordMode();
+        cssModeGroup.hidden = wordMode;
+        chatStyleGroup.hidden = wordMode;
+        wordStyleGroup.hidden = !wordMode;
+        chatStyle.disabled = wordMode;
+        copyCssButton.hidden = wordMode || cssModeSelect.value !== 'separate';
+        downloadCssButton.hidden = wordMode || cssModeSelect.value !== 'separate';
+        copySourceButton.hidden = !wordMode;
+        downloadWordHtmlButton.hidden = !wordMode;
+        wordPasteNote.hidden = !wordMode;
+        copySectionTitle.textContent = wordMode ? '4. Copy or download Word version' : '4. Copy output';
+        copyHtmlButton.textContent = wordMode ? 'Select Word preview' : 'Copy HTML';
+        copyModeHint.textContent = wordMode
+          ? 'Select the Word preview, then copy and paste into Word or LibreOffice. LibreOffice may preserve formatting better.'
+          : 'Copy the generated HTML for use in a web page.';
+        htmlOutputLabel.textContent = wordMode ? 'HTML source (advanced)' : 'Generated HTML';
+      }
+
+      function convert() {
+        const turns = parseStructuredRecord(sourceText.value);
+        if (!turns.length) {
+          messageArea.textContent = 'No structured turns found. Use the Tutor Prompts collector format with Transcript headings and four-backtick fenced blocks.';
+          previewArea.innerHTML = '';
+          htmlOutput.value = '';
+          cssOutput.value = '';
+          cssOutputWrap.style.display = 'none';
+          updateModeControls();
+          return;
+        }
+
+        const wordMode = isWordMode();
+
+        if (wordMode) {
+          const styleName = wordStyle.value;
+          const body = renderWord(turns, styleName);
+          const css = wordCss(styleName);
+          htmlOutput.value = `<style>\n${css}\n</style>\n\n${body}`;
+          cssOutput.value = '';
+          cssOutputWrap.style.display = 'none';
+          previewArea.innerHTML = body;
+          messageArea.textContent = `Extracted and converted ${turns.length} structured turns to Word output.`;
+          updateModeControls();
+          return;
+        }
+
+        setRadio('cssMode', cssModeSelect.value);
+        const body = renderChat(turns);
+        const css = chatCss(chatStyle.value);
+        const cssMode = cssModeSelect.value;
+        htmlOutput.value = cssMode === 'inline' ? `<style>\n${css}\n</style>\n\n${body}` : body;
+        cssOutput.value = cssMode === 'separate' ? css : '';
+        cssOutputWrap.style.display = cssMode === 'separate' ? 'block' : 'none';
+        previewArea.innerHTML = `<style>${css}</style>${body}`;
+        messageArea.textContent = `Extracted and converted ${turns.length} structured turns.`;
+        updateModeControls();
+      }
+
+      function selectWordPreview() {
+        if (!previewArea.innerText.trim()) return;
+        const range = document.createRange();
+        range.selectNodeContents(previewArea);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        messageArea.textContent = 'Word preview selected. Press Ctrl+C or Cmd+C, then paste into Word or LibreOffice.';
+      }
+
+      function downloadWordHtml() {
+        if (!isWordMode() || !htmlOutput.value) return;
+        const blob = new Blob([htmlOutput.value], { type: 'text/html' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'structured-word.html';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        messageArea.textContent = 'Word HTML downloaded. Open it in Word or LibreOffice, or copy from it.';
+      }
+
+      async function copyText(text, label) {
+        if (!text) return;
+        await navigator.clipboard.writeText(text);
+        messageArea.textContent = `${label} copied.`;
+      }
+
+      function downloadCss() {
+        if (!cssOutput.value || isWordMode()) return;
+        const blob = new Blob([cssOutput.value], { type: 'text/css' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'structured-chat.css';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      document.getElementById('pasteButton').addEventListener('click', async () => {
+        try {
+          sourceText.value = await navigator.clipboard.readText();
+          messageArea.textContent = 'Pasted from clipboard.';
+        } catch (error) {
+          messageArea.textContent = 'Clipboard paste was blocked by the browser. Paste manually instead.';
+        }
+      });
+
+      document.getElementById('convertButton').addEventListener('click', convert);
+      document.getElementById('clearButton').addEventListener('click', () => {
+        sourceText.value = '';
+        previewArea.innerHTML = '';
+        htmlOutput.value = '';
+        cssOutput.value = '';
+        cssOutputWrap.style.display = 'none';
+        messageArea.textContent = '';
+        updateModeControls();
+      });
+
+      copyHtmlButton.addEventListener('click', () => {
+        if (isWordMode()) selectWordPreview();
+        else copyText(htmlOutput.value, 'HTML');
+      });
+      downloadWordHtmlButton.addEventListener('click', downloadWordHtml);
+      copySourceButton.addEventListener('click', () => copyText(htmlOutput.value, 'HTML source'));
+      copyCssButton.addEventListener('click', () => copyText(cssOutput.value, 'CSS'));
+      downloadCssButton.addEventListener('click', downloadCss);
+      document.querySelectorAll('input[name="outputType"]').forEach(input => input.addEventListener('change', convert));
+      cssModeSelect.addEventListener('change', convert);
+      chatStyle.addEventListener('change', convert);
+      wordStyle.addEventListener('change', convert);
+      updateModeControls();
+      convert();
+  </script>
+</body>
+</html>
