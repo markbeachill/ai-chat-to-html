@@ -100,6 +100,7 @@ It extracts the fenced Student and Toolkit turns from a collector record, then c
         <section class="converter-panel">
           <div class="converter-headline">
             <h2>3. Preview</h2>
+            <button class="btn btn-ghost btn-small" type="button" id="openPreviewButton">Open full preview</button>
             <p id="messageArea" class="status-line" role="status" aria-live="polite"></p>
           </div>
           <div id="previewArea" class="preview-frame preview-area" aria-label="Generated preview"></div>
@@ -672,6 +673,47 @@ ${parts.join('\n')}
         updateModeControls();
       }
 
+      function openPreviewPage() {
+        let previewHtml = '';
+
+        if (isWordMode()) {
+          previewHtml = htmlOutput.value;
+        } else {
+          const separateCss = cssOutput.value ? `<style>\n${cssOutput.value}\n</style>\n\n` : '';
+          previewHtml = htmlOutput.value.includes('<style>') ? htmlOutput.value : separateCss + htmlOutput.value;
+        }
+
+        if (!previewHtml.trim()) {
+          messageArea.textContent = 'Convert something first, then open the full preview.';
+          return;
+        }
+
+        const doc = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Chat Preview</title>
+</head>
+<body>
+${previewHtml}
+</body>
+</html>`;
+
+        const blob = new Blob([doc], { type: 'text/html' });
+        const url = URL.createObjectURL(blob);
+        const opened = window.open(url, '_blank', 'noopener');
+
+        if (!opened) {
+          URL.revokeObjectURL(url);
+          messageArea.textContent = 'The browser blocked the preview popup. Allow popups for this site and try again.';
+          return;
+        }
+
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        messageArea.textContent = 'Opened full preview in a new tab.';
+      }
+
       function selectWordPreview() {
         if (!previewArea.innerText.trim()) return;
         const range = document.createRange();
@@ -735,6 +777,7 @@ ${parts.join('\n')}
         updateModeControls();
       });
 
+      document.getElementById('openPreviewButton').addEventListener('click', openPreviewPage);
       copyHtmlButton.addEventListener('click', () => {
         if (isWordMode()) selectWordPreview();
         else copyText(htmlOutput.value, 'HTML');
