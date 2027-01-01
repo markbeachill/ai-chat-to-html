@@ -427,7 +427,7 @@ button.btn:disabled,
 }
 @media (min-width: 760px) {
   .route-cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   }
 }
 .route-cards-compact {
@@ -921,3 +921,6 @@ button[hidden] {
   align-items: center;
   margin: 1rem 0;
 }
+
+/* App screenshots */
+.shot { display: block; width: 100%; height: auto; margin: 1.8em 0; border: 1px solid var(--line, #d9d7d0); border-radius: 8px; }

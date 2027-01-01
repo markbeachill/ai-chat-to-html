@@ -2,12 +2,12 @@
 
 Turn an AI chat into a self-contained web page that looks like a chat window, or into a transcript you can paste into Word.
 
-**[Use the online converter](https://markbeachill.github.io/ai-chat-to-html/online-converter.html)**, or run the Python tool on your own computer for repeatable files, themes and your own CSS.
+**[Use the online converter](https://markbeachill.github.io/ai-chat-to-html/online-converter.html)**, **[download the desktop app](https://markbeachill.github.io/ai-chat-to-html/download.html)** for Windows, Mac or Linux, or run the Python tool for repeatable files, themes and your own CSS.
 
 [Website](https://markbeachill.github.io/ai-chat-to-html/) · [Instructions](https://markbeachill.github.io/ai-chat-to-html/instructions.html) · [Example](https://markbeachill.github.io/ai-chat-to-html/example.html) · [Collector](https://markbeachill.github.io/ai-chat-to-html/collector.html) ·
 [Workflow](docs/workflow.md) · [Requirements](docs/requirements.md)
 
-## Quickstart
+## Quickstart (Python tool)
 
 ```bash
 # 1. Install the one dependency
@@ -36,6 +36,10 @@ chat, with user turns on the right and chatbot turns on the left.
 ## Online converter
 
 The documentation site also includes a browser-only Online Converter. It lets a user paste a marked transcript, choose chat-style or Word-friendly HTML, choose inline or separate CSS, preview the result, and copy the generated HTML. This is a quick-use companion to the Python processor; it does not replace the local workflow.
+
+## Desktop app
+
+The [desktop app](https://markbeachill.github.io/ai-chat-to-html/app.html) collects a chat, lets you edit it turn by turn, and saves a web page or Word file. It opens ChatGPT and Claude exports too. Its code is in [desktop/](desktop/README.md). Raising the version there and merging to `main` builds it for all three systems and updates the download page.
 
 ## Conversation Collector Prompt
 
@@ -130,8 +134,8 @@ This repo is Pages-ready with no build step:
 3. Under **Build and deployment**, set **Source** to *Deploy from a branch*,
    choose branch `main` and folder `/docs`, and save.
 4. After a minute your site is live at
-   `https://markbeachill.github.io/ai-chat-to-html/` — a seven-page site
-   (home, setup, instructions, example, word, styling, reference) aimed at end users, with
+   `https://markbeachill.github.io/ai-chat-to-html/` — a site
+   aimed at end users, with
    developer reference included.
 
 ## Repository layout
@@ -144,10 +148,13 @@ ai-chat-to-html/
 ├── aichatprocess.py       The processor
 ├── aichat-template.css    Editable CSS template
 ├── conversation-collector-prompt.md  Optional prompt for assisted transcript capture
+├── desktop/               The desktop app (Electron)
+├── build-download-page.py Puts a new app version on the download page
 ├── build-demos.sh         Regenerates the site's example pages
 ├── build-downloads.sh     Builds the download zips
 ├── docs/                  The project website (served by GitHub Pages)
 │   ├── index.html          Home — the two outputs, shown live
+│   ├── app.html            The desktop app
 │   ├── setup.html          Installing Python (for newcomers)
 │   ├── instructions.html   End-user guide (the three steps)
 │   ├── collector.html      Copyable Conversation Collector Prompt

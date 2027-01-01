@@ -6,7 +6,7 @@ An Electron app around the converter the online page uses (`docs/lib/converter.j
 ```bash
 npm install
 npm start          # run it
-npm test           # drive the real app (needs Playwright installed)
+npm test           # drive the real app
 npm run dist       # build for this computer's system, into dist/
 npm run dist -- --win portable --x64   # the single Windows .exe, from any system
 ```
@@ -15,5 +15,11 @@ npm run dist -- --win portable --x64   # the single Windows .exe, from any syste
   are JSON files in the app's data folder.
 - `exports.js` reads ChatGPT and Claude data exports.
 - `renderer/` is the interface.
+
+## Releasing
+
+Raise `version` in `package.json` and merge to `main`. The build in
+`.github/workflows/build.yml` tests the app on all three systems, makes a GitHub
+release and puts the new links on the website's download page.
 
 Builds are not signed, so Windows and macOS warn people the first time they open one.

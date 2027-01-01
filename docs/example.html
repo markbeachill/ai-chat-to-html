@@ -25,8 +25,9 @@
       <nav class="nav">
         <a href="index.html">Home</a>
         <a href="instructions.html">Instructions</a>
+        <a href="app.html">App</a>
         <a href="online-converter.html">Online</a>
-        <a href="tool.html">Tool</a>
+        <a href="tool.html">Python</a>
         <a href="collector.html">Collector</a>
         <a href="styling.html">Styles</a>
         <a href="word.html">Word</a>
@@ -52,7 +53,7 @@
         speaker line; the rest is ordinary Markdown &mdash; including the code blocks
         in the second answer.</p>
       <pre><code># **[USER]**
-Tell me about gravity? 
+Tell me about gravity?
 # **[CHATBOT]**
 Gravity is the force that attracts objects with mass toward each other. It is why things fall to the ground, why planets orbit stars, and why galaxies hold together.
 
@@ -60,7 +61,7 @@ On Earth, gravity pulls objects toward the planet’s center. Near Earth’s sur
 
 Newton described gravity as a force between masses:
 
-F = G\frac{m_1m_2}{r^2}
+$$F = G\frac{m_1 m_2}{r^2}$$
 
 This means gravity gets stronger when masses are larger, and weaker when the distance between them increases.
 
@@ -75,9 +76,9 @@ Gravity also explains:
 
 Gravity is the weakest of the four fundamental forces, but it dominates on cosmic scales because it always attracts and acts over very long distances.
 # **[USER]**
-Show me a simple explanation of an html page - include code blocks
+Show me a simple explanation of an html page - include a code block
 # **[CHATBOT]**
-An **HTML page** is a text file that tells a web browser what to display. HTML uses **tags** like `&lt;h1&gt;`, `&lt;p&gt;`, and `&lt;img&gt;` to describe headings, paragraphs, images, links, and sections.
+An **HTML page** is a text file that tells a web browser what to display. HTML uses **tags** like `&lt;h1&gt;`, `&lt;p&gt;`, and `&lt;a&gt;` to describe headings, paragraphs, links, and other content.
 
 Here is a very simple HTML page:
 
@@ -91,96 +92,12 @@ Here is a very simple HTML page:
   &lt;body&gt;
     &lt;h1&gt;Hello, world!&lt;/h1&gt;
     &lt;p&gt;This is my first HTML page.&lt;/p&gt;
-    &lt;a href=&quot;https://example.com&quot;&gt;Visit example.com&lt;/a&gt;
+    &lt;a href="https://example.com"&gt;Visit example.com&lt;/a&gt;
   &lt;/body&gt;
 &lt;/html&gt;
 ```
 
-What each part means:
-
-```html
-&lt;!DOCTYPE html&gt;
-```
-
-This tells the browser the file is an HTML5 document.
-
-```html
-&lt;html&gt;
-  ...
-&lt;/html&gt;
-```
-
-This wraps the entire page.
-
-```html
-&lt;head&gt;
-  &lt;title&gt;My First Page&lt;/title&gt;
-&lt;/head&gt;
-```
-
-The `&lt;head&gt;` contains information about the page. The `&lt;title&gt;` appears in the browser tab.
-
-```html
-&lt;body&gt;
-  ...
-&lt;/body&gt;
-```
-
-The `&lt;body&gt;` contains the visible page content.
-
-Inside the body:
-
-```html
-&lt;h1&gt;Hello, world!&lt;/h1&gt;
-```
-
-`&lt;h1&gt;` is a main heading.
-
-```html
-&lt;p&gt;This is my first HTML page.&lt;/p&gt;
-```
-
-`&lt;p&gt;` is a paragraph.
-
-```html
-&lt;a href=&quot;https://example.com&quot;&gt;Visit example.com&lt;/a&gt;
-```
-
-`&lt;a&gt;` creates a link. The `href` attribute says where the link goes.
-
-A slightly more complete example with styling:
-
-```html
-&lt;!DOCTYPE html&gt;
-&lt;html&gt;
-  &lt;head&gt;
-    &lt;title&gt;My Styled Page&lt;/title&gt;
-
-    &lt;style&gt;
-      body {
-        font-family: Arial, sans-serif;
-        background-color: #f2f2f2;
-        padding: 20px;
-      }
-
-      h1 {
-        color: darkblue;
-      }
-
-      p {
-        font-size: 18px;
-      }
-    &lt;/style&gt;
-  &lt;/head&gt;
-
-  &lt;body&gt;
-    &lt;h1&gt;Welcome&lt;/h1&gt;
-    &lt;p&gt;This page has some basic CSS styling.&lt;/p&gt;
-  &lt;/body&gt;
-&lt;/html&gt;
-```
-
-HTML gives the page its **structure**, while CSS controls how it **looks**.</code></pre>
+The `&lt;head&gt;` holds information about the page, like the title shown in the browser tab, while the `&lt;body&gt;` holds the visible content. HTML gives the page its **structure**, and CSS controls how it **looks**.</code></pre>
 
       <h2>2. The generated page</h2>
       <p>Running <code>python3 aichatprocess.py</code> turns the text above into
