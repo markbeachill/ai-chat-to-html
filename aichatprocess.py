@@ -111,15 +111,22 @@ def _closes(fence, opener) -> bool:
     return not fence[1] and fence[0].startswith(opener[0])
 
 
-def _code_lines(lines) -> set:
-    """Indexes of lines inside closed code fences, where markers don't count.
+def _code_lines(lines):
+    """Indexes of lines inside closed code fences, where markers don't count,
+    plus the indexes of fence lines to drop.
 
     An unclosed fence must not swallow the turns after it. So when a fence only
     closes beyond a role marker, believe it only if no new fence opens first
     and the fences in the rest of the transcript still pair up.
+
+    Chatbots often return the whole transcript in one code block. A fence that
+    opens before the first turn and runs past a marker is that wrapper: look
+    inside it, and drop its leftover closing fence.
     """
     fences = [(i, f) for i, f in enumerate(map(_fence, lines)) if f]
     inside: set = set()
+    unpaired = []
+    wrapped = False
     n = 0
     while n < len(fences):
         start, opener = fences[n]
@@ -128,6 +135,10 @@ def _code_lines(lines) -> set:
         if close is not None:
             end = fences[close][0]
             if any(_role_of(ln) for ln in lines[start + 1:end]):
+                if not any(_role_of(ln) for ln in lines[:start]):
+                    wrapped = True
+                    n += 1
+                    continue
                 reopened = any(f[1] for i, f in fences[n + 1:close]
                                if any(_role_of(ln) for ln in lines[start + 1:i]))
                 still_open = None
@@ -139,11 +150,13 @@ def _code_lines(lines) -> set:
                 if reopened or still_open is not None:
                     close = None
         if close is None:
+            if not opener[1]:
+                unpaired.append(start)
             n += 1
         else:
             inside.update(range(start, end + 1))
             n = close + 1
-    return inside
+    return inside, set(unpaired[-1:] if wrapped else ())
 
 
 def parse_transcript(text: str):
@@ -163,8 +176,10 @@ def parse_transcript(text: str):
             turns.append((current_role, body))
 
     lines = text.splitlines()
-    code = _code_lines(lines)
+    code, dropped = _code_lines(lines)
     for i, line in enumerate(lines):
+        if i in dropped:
+            continue
         role = None if i in code else _role_of(line)
         if role is None and i not in code and ROLE_LOOKALIKE_RE.match(line):
             sys.stderr.write(

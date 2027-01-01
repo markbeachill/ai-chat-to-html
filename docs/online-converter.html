@@ -212,7 +212,9 @@ You can choose chat-style HTML or Word-friendly HTML.</textarea>
       // Indexes of lines inside closed code fences, where markers don't count.
       // An unclosed fence must not swallow the turns after it, so a fence that
       // only closes beyond a role marker is believed only if no new fence opens
-      // first and the remaining fences still pair up.
+      // first and the remaining fences still pair up. A fence that opens before
+      // the first turn and runs past a marker wraps the whole transcript: look
+      // inside it, and drop its leftover closing fence.
       function codeLines(lines) {
         const fences = [];
         lines.forEach((line, index) => {
@@ -223,11 +225,18 @@ You can choose chat-style HTML or Word-friendly HTML.</textarea>
         });
         const hasRole = (from, to) => lines.slice(from, to).some(roleOf);
         const inside = new Set();
+        const unpaired = [];
+        let wrapped = false;
         let n = 0;
         while (n < fences.length) {
           const opener = fences[n];
           let close = fences.findIndex((f, m) => m > n && closesFence(f, opener));
           if (close > 0 && hasRole(opener.index + 1, fences[close].index)) {
+            if (!hasRole(0, opener.index)) {
+              wrapped = true;
+              n += 1;
+              continue;
+            }
             const reopened = fences.slice(n + 1, close)
               .some(f => f.info && hasRole(opener.index + 1, f.index));
             let open = null;
@@ -238,18 +247,19 @@ You can choose chat-style HTML or Word-friendly HTML.</textarea>
             if (reopened || open) close = -1;
           }
           if (close < 0) {
+            if (!opener.info) unpaired.push(opener.index);
             n += 1;
             continue;
           }
           for (let i = opener.index; i <= fences[close].index; i += 1) inside.add(i);
           n = close + 1;
         }
-        return inside;
+        return { inside, dropped: wrapped ? unpaired.pop() : undefined };
       }
 
       function parseTranscript(text) {
         const lines = text.split(/\r?\n/);
-        const code = codeLines(lines);
+        const { inside: code, dropped } = codeLines(lines);
         const turns = [];
         let role = null;
         let buffer = [];
@@ -261,6 +271,7 @@ You can choose chat-style HTML or Word-friendly HTML.</textarea>
         }
 
         lines.forEach((line, index) => {
+          if (index === dropped) return;
           const marker = code.has(index) ? null : roleOf(line);
           if (marker) {
             closeTurn();

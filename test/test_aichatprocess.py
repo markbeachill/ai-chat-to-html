@@ -47,6 +47,14 @@ class Turns(unittest.TestCase):
                              ["user", "chatbot"], later)
 
 
+    def test_transcript_wrapped_in_a_code_block(self):
+        for fence in ("```", "````"):
+            for inner in ("hi", "```py\nx\n```\nhi"):
+                turns = tool.parse_transcript(
+                    f"{fence}markdown\n[USER]\nq\n[CHATBOT]\n{inner}\n{fence}")
+                self.assertEqual(turns, [("user", "q"), ("chatbot", inner)], fence)
+
+
 class Conversion(unittest.TestCase):
     CODE = "def f():\n    return 1\n\nx = 2\n"
 
