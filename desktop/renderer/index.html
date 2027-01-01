@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: http:">
+  <title>AI Chat to HTML</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <nav class="bar">
+    <button id="goStart" class="tab">Start</button>
+    <button id="goEdit" class="tab">Edit chat</button>
+    <button id="goSettings" class="tab">Settings</button>
+    <span id="status" role="status" aria-live="polite"></span>
+    <button id="openSaved" class="link" hidden>Open it</button>
+  </nav>
+
+  <main id="start" class="screen">
+    <section class="collector">
+      <h1>Collect a chat</h1>
+      <ol class="steps">
+        <li>
+          <h2>Copy the collector prompt</h2>
+          <p>It asks the chatbot to write out your whole conversation, marked with who said what.</p>
+          <div class="row">
+            <button id="copyPrompt" class="primary">Copy collector prompt</button>
+            <select id="promptPick" aria-label="Which prompt"></select>
+            <button id="editPrompt" class="link">Edit prompt</button>
+          </div>
+          <div id="promptEditor" hidden>
+            <label>Name <input id="promptName" maxlength="60"></label>
+            <textarea id="promptText" rows="12" spellcheck="false" aria-label="Prompt text"></textarea>
+            <div class="row">
+              <button id="savePrompt">Save prompt</button>
+              <button id="saveNewPrompt">Save as new</button>
+              <button id="deletePrompt" class="link">Delete</button>
+            </div>
+          </div>
+        </li>
+        <li>
+          <h2>Paste it at the end of your chat</h2>
+          <p>Send it in ChatGPT, Claude, Gemini or any other chatbot, then copy the whole reply.</p>
+        </li>
+        <li>
+          <h2>Bring the reply back here</h2>
+          <div class="row">
+            <button id="pasteReply" class="primary">Paste the reply</button>
+          </div>
+        </li>
+      </ol>
+    </section>
+    <section class="recent">
+      <h2>Already have the chat?</h2>
+      <p>The editor works without the collector too.</p>
+      <div class="row">
+        <button id="pasteAny">Paste any text</button>
+        <button id="openFile">Open a file</button>
+        <button id="blank">Start blank</button>
+      </div>
+      <p class="hint">Opens .txt and .md transcripts, and the .zip you get from Export data in ChatGPT or Claude. You can also drop a file in this window.</p>
+      <h2 class="later">Recent chats</h2>
+      <ul id="recent" class="list"></ul>
+    </section>
+  </main>
+
+  <main id="pick" class="screen" hidden>
+    <h1>Choose a chat</h1>
+    <input id="search" type="search" placeholder="Search titles" aria-label="Search titles">
+    <p id="found" class="hint" aria-live="polite"></p>
+    <ul id="picks" class="list"></ul>
+  </main>
+
+  <main id="edit" class="screen" hidden>
+    <header class="edit-head">
+      <input id="title" aria-label="Chat title" maxlength="200">
+      <button id="undo" title="Undo (Ctrl+Z)">Undo</button>
+      <button id="redo" title="Redo (Ctrl+Y)">Redo</button>
+      <span class="gap"></span>
+      <button id="saveMd">Save transcript</button>
+      <button id="copyHtml">Copy HTML</button>
+      <button id="saveDocx">Save Word file</button>
+      <button id="copyWord">Copy for Word</button>
+      <button id="saveHtml" class="primary">Save web page</button>
+    </header>
+    <div class="panes">
+      <section class="turns-pane" aria-label="Turns">
+        <div id="checks" hidden></div>
+        <div id="turns"></div>
+        <button id="addTurn">Add a turn</button>
+      </section>
+      <section class="preview-pane" aria-label="Preview">
+        <div class="row preview-head">
+          <div class="switch" role="group" aria-label="Preview type">
+            <button id="viewChat">Web page</button><button id="viewWord">Word</button>
+          </div>
+          <select id="theme" aria-label="Web page theme">
+            <option value="default">Default</option><option value="dark">Dark</option>
+            <option value="minimal">Minimal</option><option value="warm">Warm</option>
+          </select>
+          <select id="wordStyle" aria-label="Word style">
+            <option value="default">Default</option><option value="compact">Compact</option>
+            <option value="plain">Plain</option>
+          </select>
+        </div>
+        <iframe id="preview" sandbox="" title="Preview"></iframe>
+      </section>
+    </div>
+  </main>
+
+  <main id="settings" class="screen" hidden>
+    <h1>Settings</h1>
+    <p>Everything here is saved as you change it.</p>
+    <div class="form">
+      <label>Your name in the chat <input id="userLabel" maxlength="60" placeholder="User"></label>
+      <label>Chatbot's name in the chat <input id="botLabel" maxlength="60" placeholder="Chatbot"></label>
+      <div>
+        <span class="label">Folder to save in</span>
+        <div class="row"><span id="folder"></span><button id="pickFolder">Choose folder</button></div>
+      </div>
+      <label>Your own CSS for web pages
+        <textarea id="customCss" rows="8" spellcheck="false" placeholder=".ai-chat-page .ai-chat-bubble { font-size: 18px; }"></textarea>
+      </label>
+      <p class="hint">Added after the theme, so your rules win. The web page and Word styles you pick beside the preview are remembered too.</p>
+    </div>
+  </main>
+
+  <script src="lib/markdown-it.js"></script>
+  <script src="lib/converter.js"></script>
+  <script src="lib/prompt.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
