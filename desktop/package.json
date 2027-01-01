@@ -1,0 +1,59 @@
+{
+  "name": "ai-chat-to-html",
+  "productName": "AI Chat to HTML",
+  "version": "0.1.0",
+  "description": "Turn AI chats into web pages and Word documents",
+  "author": "Mark Beachill",
+  "license": "MIT",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "sync": "node sync.js",
+    "start": "npm run sync && electron .",
+    "test": "npm run sync && node test/app.test.js",
+    "dist": "npm run sync && electron-builder"
+  },
+  "dependencies": {
+    "@turbodocx/html-to-docx": "1.25.0",
+    "yauzl": "^3.4.0"
+  },
+  "devDependencies": {
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "io.github.markbeachill.aichattohtml",
+    "files": [
+      "main.js",
+      "preload.js",
+      "exports.js",
+      "renderer/**/*"
+    ],
+    "win": {
+      "target": [
+        "portable",
+        "nsis"
+      ]
+    },
+    "portable": {
+      "artifactName": "AI-Chat-to-HTML-${version}-portable.exe"
+    },
+    "nsis": {
+      "artifactName": "AI-Chat-to-HTML-${version}-setup.exe",
+      "oneClick": true,
+      "perMachine": false
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.productivity"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Office"
+    }
+  }
+}
