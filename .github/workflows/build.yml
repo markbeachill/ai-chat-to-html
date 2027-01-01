@@ -52,6 +52,12 @@ jobs:
           cache-dependency-path: desktop/package-lock.json
       - run: npm ci
       - run: npm run dist
+        env:
+          # Pull requests skip signing by default. Ours is ad-hoc and uses no secrets.
+          CSC_FOR_PULL_REQUEST: true
+      - name: Check the Mac apps are signed well enough to open
+        if: runner.os == 'macOS'
+        run: for app in dist/mac*/*.app; do codesign --verify --deep --strict --verbose=2 "$app"; done
       - name: Test the packaged app
         run: ${{ runner.os == 'Linux' && 'xvfb-run -a ' || '' }}npm run test:packaged
       - name: Check the portable .exe opens a window

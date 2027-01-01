@@ -60,6 +60,9 @@ const claude = [{
   }, path.join(tmp, name));
   const turns = () => page.evaluate(() => chat.turns.map(t => [t.role, t.content]));
 
+  const ready = () => page.locator('#goStart[aria-current]').waitFor(); // set once the settings have loaded
+  await ready();
+
   // Collector: copy the prompt, keep an edited one, paste the reply back.
   await click('Copy collector prompt');
   await page.getByText('Prompt copied').waitFor();
@@ -137,6 +140,7 @@ const claude = [{
   page = await app.firstWindow();
   page.on('pageerror', error => errors.push(error.message));
   page.setDefaultTimeout(15000);
+  await ready();
   assert.equal(await page.inputValue('#theme'), 'dark');
   assert.equal(await page.locator('#promptPick option:checked').textContent(), 'Short');
   await page.getByRole('button', { name: /^My: chat\?/ }).click();
