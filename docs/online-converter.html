@@ -147,11 +147,12 @@ You can choose chat-style HTML or Word-friendly HTML.</textarea>
         </div>
       </section>
 
-    <script src="https://cdn.jsdelivr.net/npm/markdown-it@14.1.0/dist/markdown-it.min.js"></script>
+    <script src="lib/markdown-it-14.1.0.min.js"></script>
 
     <script>
-      const USER_MARKER = '# **[USER]**';
-      const CHATBOT_MARKER = '# **[CHATBOT]**';
+      // Keep these rules in step with parse_transcript in aichatprocess.py.
+      const ROLE_LINE = /^\s*(?:#{1,6}\s*[*_]*\s*\[\s*(USER|CHATBOT)\s*\].*|[>*_\s]*\[\s*(USER|CHATBOT)\s*\][*_:\s]*)$/i;
+      const FENCE = /^\s*(?:>\s*)*(?:(?:[-*+]|\d+[.)])\s+)?(`{3,}|~{3,})(.*)$/;
       const WORD_BROWSER_CSS = {"default": "/* Word-friendly transcript styles (default) \u2014 browser view only.\n * Inline styles on each element are what survive a paste into Word; these\n * rules just tidy the browser view.\n */\nbody { background: #ffffff; margin: 24px; }\n.word-transcript { max-width: 680px; font-family: Calibri, Arial, sans-serif; }\n.wt { margin:0 0 18px 0; padding:0; }\n\n.wt-role { margin:0 0 6px 0; font-family:Arial,sans-serif; font-size:11pt; font-weight:bold; color:#444444; }\n.wt--user .wt-role { margin:0 0 6px 0; font-family:Arial,sans-serif; font-size:11pt; font-weight:bold; color:#1a4f8b; }\n.wt-body { margin:0; font-family:Calibri,Arial,sans-serif; font-size:11pt; color:#1a1a1a; line-height:1.5; }\n.wt-body p { margin:0 0 8px 0; }\n.wt-body ul, .wt-body ol { margin:0 0 8px 0; padding-left:22px; }\n.wt-body li { margin:0 0 3px 0; }\n.wt-body pre { margin:0 0 10px 0; padding:10px 12px; background:#f3f3f3; border:1px solid #cccccc; font-family:Consolas,monospace; font-size:10pt; white-space:pre-wrap; }\n.wt-body code { font-family:Consolas,monospace; font-size:10pt; background:#f3f3f3; }\n.wt-body pre code { background: none; }\n", "compact": "/* Word-friendly transcript styles (compact) \u2014 browser view only.\n * Inline styles on each element are what survive a paste into Word; these\n * rules just tidy the browser view.\n */\nbody { background: #ffffff; margin: 24px; }\n.word-transcript { max-width: 680px; font-family: Calibri, Arial, sans-serif; }\n.wt { margin:0 0 9px 0; padding:0; }\n.wt:last-child { border-bottom: none; }\n.wt-role { margin:0 0 2px 0; font-family:Arial,sans-serif; font-size:10pt; font-weight:bold; color:#444444; }\n.wt--user .wt-role { margin:0 0 2px 0; font-family:Arial,sans-serif; font-size:10pt; font-weight:bold; color:#1a4f8b; }\n.wt-body { margin:0; font-family:Calibri,Arial,sans-serif; font-size:10pt; color:#1a1a1a; line-height:1.35; }\n.wt-body p { margin:0 0 5px 0; }\n.wt-body ul, .wt-body ol { margin:0 0 5px 0; padding-left:20px; }\n.wt-body li { margin:0 0 1px 0; }\n.wt-body pre { margin:0 0 6px 0; padding:7px 9px; background:#f3f3f3; border:1px solid #cccccc; font-family:Consolas,monospace; font-size:9pt; white-space:pre-wrap; }\n.wt-body code { font-family:Consolas,monospace; font-size:9pt; background:#f3f3f3; }\n.wt-body pre code { background: none; }\n", "plain": "/* Word-friendly transcript styles (plain) \u2014 browser view only.\n * Inline styles on each element are what survive a paste into Word; these\n * rules just tidy the browser view.\n */\nbody { background: #ffffff; margin: 24px; }\n.word-transcript { max-width: 680px; font-family: Calibri, Arial, sans-serif; }\n.wt { margin:0 0 14px 0; padding:0; }\n.wt:last-child { border-bottom: none; }\n.wt-role { margin:0 0 4px 0; font-family:Calibri,Arial,sans-serif; font-size:11pt; font-weight:bold; color:#000000; }\n.wt--user .wt-role { margin:0 0 4px 0; font-family:Calibri,Arial,sans-serif; font-size:11pt; font-weight:bold; color:#000000; }\n.wt-body { margin:0; font-family:Calibri,Arial,sans-serif; font-size:11pt; color:#000000; line-height:1.5; }\n.wt-body p { margin:0 0 8px 0; }\n.wt-body ul, .wt-body ol { margin:0 0 8px 0; padding-left:22px; }\n.wt-body li { margin:0 0 3px 0; }\n.wt-body pre { margin:0 0 10px 0; padding:8px 10px; border:1px solid #cccccc; font-family:Consolas,monospace; font-size:10pt; white-space:pre-wrap; }\n.wt-body code { font-family:Consolas,monospace; font-size:10pt; }\n.wt-body pre code { background: none; }\n"};
 
       const sourceText = document.getElementById('sourceText');
@@ -199,35 +200,86 @@ You can choose chat-style HTML or Word-friendly HTML.</textarea>
           .replaceAll('"', '&quot;');
       }
 
+      function roleOf(line) {
+        const match = line.match(ROLE_LINE);
+        return match ? (match[1] || match[2]).toLowerCase() : null;
+      }
+
+      function closesFence(fence, opener) {
+        return !fence.info && fence.chars.startsWith(opener.chars);
+      }
+
+      // Indexes of lines inside closed code fences, where markers don't count.
+      // An unclosed fence must not swallow the turns after it, so a fence that
+      // only closes beyond a role marker is believed only if no new fence opens
+      // first and the remaining fences still pair up. A fence that opens before
+      // the first turn and runs past a marker wraps the whole transcript: look
+      // inside it, and drop its leftover closing fence.
+      function codeLines(lines) {
+        const fences = [];
+        lines.forEach((line, index) => {
+          const match = line.match(FENCE);
+          if (match && !(match[1][0] === '`' && match[2].includes('`'))) {
+            fences.push({ index, chars: match[1], info: match[2].trim() });
+          }
+        });
+        const hasRole = (from, to) => lines.slice(from, to).some(roleOf);
+        const inside = new Set();
+        const unpaired = [];
+        let wrapped = false;
+        let n = 0;
+        while (n < fences.length) {
+          const opener = fences[n];
+          let close = fences.findIndex((f, m) => m > n && closesFence(f, opener));
+          if (close > 0 && hasRole(opener.index + 1, fences[close].index)) {
+            if (!hasRole(0, opener.index)) {
+              wrapped = true;
+              n += 1;
+              continue;
+            }
+            const reopened = fences.slice(n + 1, close)
+              .some(f => f.info && hasRole(opener.index + 1, f.index));
+            let open = null;
+            for (const f of fences.slice(close + 1)) {
+              if (!open) open = f;
+              else if (closesFence(f, open)) open = null;
+            }
+            if (reopened || open) close = -1;
+          }
+          if (close < 0) {
+            if (!opener.info) unpaired.push(opener.index);
+            n += 1;
+            continue;
+          }
+          for (let i = opener.index; i <= fences[close].index; i += 1) inside.add(i);
+          n = close + 1;
+        }
+        return { inside, dropped: wrapped ? unpaired.pop() : undefined };
+      }
+
       function parseTranscript(text) {
         const lines = text.split(/\r?\n/);
+        const { inside: code, dropped } = codeLines(lines);
         const turns = [];
         let role = null;
         let buffer = [];
 
         function closeTurn() {
-          const content = buffer.join('\n').trim();
+          const content = buffer.join('\n').replace(/^(?:[ \t]*\n)+/, '').trimEnd();
           if (role && content) turns.push({ role, content });
           buffer = [];
         }
 
-        for (const raw of lines) {
-          const line = raw.trim();
-
-          if (line === USER_MARKER || line === '[USER]' || line.includes('[USER]')) {
+        lines.forEach((line, index) => {
+          if (index === dropped) return;
+          const marker = code.has(index) ? null : roleOf(line);
+          if (marker) {
             closeTurn();
-            role = 'user';
-            continue;
+            role = marker;
+          } else if (role) {
+            buffer.push(line);
           }
-
-          if (line === CHATBOT_MARKER || line === '[CHATBOT]' || line.includes('[CHATBOT]')) {
-            closeTurn();
-            role = 'chatbot';
-            continue;
-          }
-
-          if (role) buffer.push(raw);
-        }
+        });
 
         closeTurn();
         return turns;
@@ -271,6 +323,19 @@ You can choose chat-style HTML or Word-friendly HTML.</textarea>
         }
 
         return CHAT_MARKDOWN.render(markdown).trim();
+      }
+
+      // Indent generated HTML for readability, except inside <pre>, where the
+      // extra spaces would show up in the code.
+      function indentHtml(html, pad) {
+        let inPre = false;
+        return html.split('\n').map((line, i) => {
+          const out = i === 0 || inPre ? line : pad + line;
+          if (line.includes('<pre') || line.includes('</pre>')) {
+            inPre = line.lastIndexOf('<pre') > line.lastIndexOf('</pre>');
+          }
+          return out;
+        }).join('\n');
       }
 
       function wordStyles(styleName) {
@@ -599,7 +664,7 @@ You can choose chat-style HTML or Word-friendly HTML.</textarea>
           return `    <section class="ai-chat-turn ${cls}">
       <div class="ai-chat-role">${label}</div>
       <div class="ai-chat-bubble">
-        ${markdownToHtml(turn.content).replace(/\n/g, '\n        ')}
+        ${indentHtml(markdownToHtml(turn.content), '        ')}
       </div>
     </section>`;
         });
@@ -622,7 +687,7 @@ ${parts.join('\n\n')}
           return `  <div class="wt ${cls}" style="${s.turn}">
     <p class="wt-role" style="${roleStyle}">${label}</p>
     <div class="wt-body" style="${s.body}">
-      ${markdownToWordHtml(turn.content, styleName).replace(/\n/g, '\n      ')}
+      ${indentHtml(markdownToWordHtml(turn.content, styleName), '      ')}
     </div>
   </div>`;
         });
@@ -722,13 +787,15 @@ ${previewHtml}
 
         const blob = new Blob([doc], { type: 'text/html' });
         const url = URL.createObjectURL(blob);
-        const opened = window.open(url, '_blank', 'noopener');
-
-        if (!opened) {
-          URL.revokeObjectURL(url);
-          messageArea.textContent = 'The browser blocked the preview popup. Allow popups for this site and try again.';
-          return;
-        }
+        // A link click, not window.open: with 'noopener' that always returns
+        // null, which looks the same as a blocked popup.
+        const link = document.createElement('a');
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
 
         setTimeout(() => URL.revokeObjectURL(url), 60000);
         messageArea.textContent = 'Opened full preview in a new tab.';
@@ -746,7 +813,7 @@ ${previewHtml}
 
       function downloadWordHtml() {
         if (!isWordMode() || !htmlOutput.value) return;
-        const blob = new Blob([htmlOutput.value], { type: 'text/html' });
+        const blob = new Blob(['<!DOCTYPE html>\n<meta charset="utf-8">\n' + htmlOutput.value], { type: 'text/html' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;

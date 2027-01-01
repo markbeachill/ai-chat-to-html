@@ -83,18 +83,20 @@
         and edit it in a Markdown editor with no extra flags.</p>
 
       <h2>Transcript format</h2>
-      <p>Each turn begins with a line containing a role token &mdash; <code>[USER]</code>
-        or <code>[CHATBOT]</code> &mdash; matched case-insensitively. The rest of that
-        line is ignored, so <code># **[USER]**</code>, <code>[user]</code> and
-        <code>## [Chatbot]:</code> all work. Everything until the next role line
+      <p>Each turn begins with a marker line holding a role token &mdash; <code>[USER]</code>
+        or <code>[CHATBOT]</code> &mdash; matched case-insensitively, so
+        <code># **[USER]**</code>, <code>[user]</code> and
+        <code>## [Chatbot]:</code> all work. The token must open a heading or sit
+        on a line of its own; a mention inside a sentence or a code block is
+        ordinary text. Everything until the next role line
         is that turn's body, treated as Markdown. Text before the first role line
         is ignored with a warning.</p>
 
       <h2>Conversion</h2>
       <p>Turn bodies are converted with
-        <a href="https://pypi.org/project/Markdown/">Python-Markdown</a> using the
-        <code>fenced_code</code>, <code>tables</code>, <code>sane_lists</code> and
-        <code>nl2br</code> extensions.</p>
+        <a href="https://pypi.org/project/markdown-it-py/">markdown-it-py</a>, the
+        Python port of the library the online converter uses. Raw HTML in a turn
+        is shown as text, never interpreted as page markup.</p>
       <ul>
         <li>Fenced code blocks render as <strong>visible, escaped code</strong> &mdash;
           never interpreted as page markup. A transcript full of HTML examples
@@ -122,16 +124,18 @@
         </tbody>
       </table>
       <p>When writing &mdash; either <code>overwrite</code>, or <code>if-missing</code>
-        with no file present &mdash; the tool copies <code>aichat-template.css</code>
-        verbatim if that file exists, otherwise it writes a stylesheet built into
+        with no file present &mdash; and with no <code>--theme</code> or
+        <code>--css-template</code> given, the tool copies
+        <code>aichat-template.css</code> verbatim if that file exists, otherwise it writes a stylesheet built into
         the script. So the tool works on a clean folder, and you can customise the
         design by editing the template and re-running with
         <code>--write-css overwrite</code>.</p>
 
       <h3>Choosing a look</h3>
-      <p>Three things can decide the stylesheet, in this order of precedence: an
-        existing <code>--css-template</code> file wins; otherwise the
-        <code>--theme</code> you name is used; otherwise the built-in default.
+      <p>The stylesheet is decided in this order: a file you name with
+        <code>--css-template</code> wins; otherwise the <code>--theme</code> you
+        name is used; otherwise <code>aichat-template.css</code> if it is in the
+        folder; otherwise the built-in default.
         The bundled themes are <code>default</code>, <code>dark</code>,
         <code>minimal</code> and <code>warm</code>.</p>
       <pre><code>python3 aichatprocess.py --theme dark --write-css overwrite</code></pre>
@@ -198,7 +202,7 @@ python3 aichatprocess.py --word-output mychat-word.html</code></pre>
 &lt;!-- COPY CHAT HTML START                         --&gt;
 &lt;!-- ******************************************** --&gt;
 
-&lt;main class="ai-chat-page"&gt; ... &lt;/main&gt;
+&lt;div class="ai-chat-page"&gt; ... &lt;/div&gt;
 
 &lt;!-- ******************************************** --&gt;
 &lt;!-- COPY CHAT HTML END                           --&gt;
@@ -208,7 +212,7 @@ python3 aichatprocess.py --word-output mychat-word.html</code></pre>
       <pre><code>ai-chat-to-html/
 ├── aichatprocess.py       The processor
 ├── aichat-template.css    Editable CSS template
-├── requirements.txt       Pins Python-Markdown
+├── requirements.txt       Pins markdown-it-py
 ├── docs/                  This website
 │   ├── index.html  instructions.html  example.html
 │   ├── styling.html  reference.html

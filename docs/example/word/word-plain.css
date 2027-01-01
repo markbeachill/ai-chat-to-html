@@ -15,7 +15,6 @@ body { background: #ffffff; margin: 24px; }
 .wt-body pre { margin:0 0 10px 0; padding:8px 10px; border:1px solid #cccccc; font-family:Consolas,monospace; font-size:10pt; white-space:pre-wrap; }
 .wt-body code { font-family:Consolas,monospace; font-size:10pt; }
 .wt-body pre code { background: none; }
-
 .wt-body table { border-collapse:collapse; margin:0 0 10px 0; width:100%; }
 .wt-body th { border:1.5px solid #666666; padding:4px 6px; font-family:Calibri,Arial,sans-serif; font-size:10pt; font-weight:bold; text-align:left; background:#f2f2f2; }
 .wt-body td { border:1.5px solid #666666; padding:4px 6px; font-family:Calibri,Arial,sans-serif; font-size:10pt; text-align:left; vertical-align:top; }

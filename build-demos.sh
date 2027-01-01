@@ -18,12 +18,12 @@ $TOOL --source "$SRC" --output "$EX/aichat.html" --css "$EX/aichat.css" \
 $TOOL --source "$SRC" --output "$EX/aichat-math.html" --css "$EX/aichat.css" \
       --write-css never --title "AI Chat — Example (math)" --math
 
-# Theme demos. Point --css-template at a nonexistent file so the bundled theme
-# wins (an existing template would otherwise take precedence over --theme).
+# Theme demos. These use the site-integration stylesheets in css/, which hold
+# more rules than the themes built into the script.
 for t in dark minimal warm; do
   $TOOL --source "$SRC" --output "$EX/themes/example-$t.html" \
-        --css "$EX/themes/example-$t.css" --theme "$t" \
-        --css-template ".no-template" --write-css overwrite \
+        --css "$EX/themes/example-$t.css" \
+        --css-template "css/aichat-$t.css" --write-css overwrite \
         --title "AI Chat — $t theme"
 done
 

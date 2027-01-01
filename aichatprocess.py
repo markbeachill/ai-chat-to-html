@@ -11,13 +11,13 @@ identifies the speaker, e.g.:
     # **[CHATBOT]**
     Gravity is the force that ...
 
-Role-line matching is deliberately flexible: any line whose text contains
-the token [USER] or [CHATBOT] (case-insensitive) starts a new turn. The rest
-of the line is ignored, so '# **[USER]**', '[user]', and '## [Chatbot]:' all work.
+Role-line matching is flexible: '# **[USER]**', '[user]' and '## [Chatbot]:'
+all work (case-insensitive). The marker must be a heading or sit on a line of
+its own, so a sentence or code block that merely mentions [USER] is left alone.
 
-The Markdown inside each turn is converted to HTML with Python-Markdown.
-Fenced code blocks are rendered as visible, escaped code — never interpreted
-as page markup — so transcripts that contain HTML examples stay safe.
+The Markdown inside each turn is converted to HTML with markdown-it-py, the
+Python port of the library the online converter uses. Raw HTML in a transcript
+is shown as text, never interpreted as page markup.
 
 No LaTeX/math handling: math written as plain text is left as plain text.
 
@@ -48,13 +48,13 @@ import sys
 from pathlib import Path
 
 try:
-    import markdown
+    from markdown_it import MarkdownIt
 except ImportError:  # pragma: no cover
     sys.stderr.write(
-        "Error: the 'markdown' package is required. Install it with:\n"
+        "Error: the 'markdown-it-py' package is required. Install it with:\n"
         "    pip install -r requirements.txt\n"
         "or\n"
-        "    pip install markdown\n"
+        "    pip install markdown-it-py\n"
     )
     raise SystemExit(1)
 
@@ -69,12 +69,19 @@ DEFAULT_OUTPUT = "aichat.html"
 DEFAULT_CSS = "aichat.css"
 DEFAULT_CSS_TEMPLATE = "aichat-template.css"
 
-# Any line containing one of these tokens (case-insensitive) starts a new turn.
+# A turn starts at a heading that opens with a role token ('# **[USER]** 10:32'),
+# or at a line holding nothing but the token and punctuation ('[user]:').
 ROLE_TOKENS = {
     "USER": "user",
     "CHATBOT": "chatbot",
 }
-ROLE_LINE_RE = re.compile(r"\[\s*(USER|CHATBOT)\s*\]", re.IGNORECASE)
+_TOKEN = r"\[\s*(USER|CHATBOT)\s*\]"
+ROLE_LINE_RE = re.compile(
+    rf"^\s*(?:#{{1,6}}\s*[*_]*\s*{_TOKEN}.*|[>*_\s]*{_TOKEN}[*_:\s]*)$", re.IGNORECASE)
+# Starts with a token but has other text after it: not a marker, but worth a warning.
+ROLE_LOOKALIKE_RE = re.compile(rf"^[>*_\s]*{_TOKEN}", re.IGNORECASE)
+
+FENCE_RE = re.compile(r"^\s*(?:>\s*)*(?:(?:[-*+]|\d+[.)])\s+)?(`{3,}|~{3,})(.*)$")
 
 ROLE_LABELS = {
     "user": "User",
@@ -86,10 +93,76 @@ ROLE_LABELS = {
 # Transcript parsing
 # --------------------------------------------------------------------------- #
 
+def _role_of(line: str):
+    """The role a marker line introduces, or None for an ordinary line."""
+    match = ROLE_LINE_RE.match(line)
+    return ROLE_TOKENS[(match.group(1) or match.group(2)).upper()] if match else None
+
+
+def _fence(line: str):
+    """(fence characters, text after them) if the line is a code fence."""
+    match = FENCE_RE.match(line)
+    if not match or (match.group(1)[0] == "`" and "`" in match.group(2)):
+        return None
+    return match.group(1), match.group(2).strip()
+
+
+def _closes(fence, opener) -> bool:
+    return not fence[1] and fence[0].startswith(opener[0])
+
+
+def _code_lines(lines):
+    """Indexes of lines inside closed code fences, where markers don't count,
+    plus the indexes of fence lines to drop.
+
+    An unclosed fence must not swallow the turns after it. So when a fence only
+    closes beyond a role marker, believe it only if no new fence opens first
+    and the fences in the rest of the transcript still pair up.
+
+    Chatbots often return the whole transcript in one code block. A fence that
+    opens before the first turn and runs past a marker is that wrapper: look
+    inside it, and drop its leftover closing fence.
+    """
+    fences = [(i, f) for i, f in enumerate(map(_fence, lines)) if f]
+    inside: set = set()
+    unpaired = []
+    wrapped = False
+    n = 0
+    while n < len(fences):
+        start, opener = fences[n]
+        close = next((m for m in range(n + 1, len(fences))
+                      if _closes(fences[m][1], opener)), None)
+        if close is not None:
+            end = fences[close][0]
+            if any(_role_of(ln) for ln in lines[start + 1:end]):
+                if not any(_role_of(ln) for ln in lines[:start]):
+                    wrapped = True
+                    n += 1
+                    continue
+                reopened = any(f[1] for i, f in fences[n + 1:close]
+                               if any(_role_of(ln) for ln in lines[start + 1:i]))
+                still_open = None
+                for _, f in fences[close + 1:]:
+                    if still_open is None:
+                        still_open = f
+                    elif _closes(f, still_open):
+                        still_open = None
+                if reopened or still_open is not None:
+                    close = None
+        if close is None:
+            if not opener[1]:
+                unpaired.append(start)
+            n += 1
+        else:
+            inside.update(range(start, end + 1))
+            n = close + 1
+    return inside, set(unpaired[-1:] if wrapped else ())
+
+
 def parse_transcript(text: str):
     """Split a transcript into a list of (role, body_markdown) turns.
 
-    A new turn begins at any line containing [USER] or [CHATBOT]. Content
+    A new turn begins at each role marker line outside a code block. Content
     before the first role line is ignored (with a warning).
     """
     turns = []
@@ -102,11 +175,21 @@ def parse_transcript(text: str):
             body = "\n".join(current_lines).strip("\n")
             turns.append((current_role, body))
 
-    for line in text.splitlines():
-        match = ROLE_LINE_RE.search(line)
-        if match:
+    lines = text.splitlines()
+    code, dropped = _code_lines(lines)
+    for i, line in enumerate(lines):
+        if i in dropped:
+            continue
+        role = None if i in code else _role_of(line)
+        if role is None and i not in code and ROLE_LOOKALIKE_RE.match(line):
+            sys.stderr.write(
+                f"Warning: line {i + 1} starts with a role marker but has other "
+                "text on it, so it was not treated as a new turn:\n"
+                f"  {line.strip()[:60]!r}\n"
+            )
+        if role:
             flush()
-            current_role = ROLE_TOKENS[match.group(1).upper()]
+            current_role = role
             current_lines = []
         elif current_role is None:
             if line.strip():
@@ -128,80 +211,75 @@ def parse_transcript(text: str):
 # Markdown -> HTML
 # --------------------------------------------------------------------------- #
 
-def make_markdown_converter() -> "markdown.Markdown":
-    # fenced_code: ``` blocks. codehilite is intentionally NOT used (no
-    # highlighter dependency); the language is preserved as a class so a
-    # highlighter can be added later. Python-Markdown escapes the contents of
-    # fenced code blocks by default, which is exactly the safety we need.
-    return markdown.Markdown(
-        extensions=["fenced_code", "tables", "sane_lists", "nl2br"],
-        output_format="html5",
-    )
+def _inline_math(state, silent: bool) -> bool:
+    """$...$ or $$...$$ inside a paragraph. Like Pandoc, a single $ only opens
+    maths when it hugs the text, so '$5 and $10' stays ordinary prose."""
+    match = re.compile(r"\$\$.+?\$\$|\$(?!\s)[^$\n]+?(?<!\s)\$(?!\d)",
+                       re.DOTALL).match(state.src, state.pos, state.posMax)
+    if not match:
+        return False
+    if not silent:
+        state.push("math", "", 0).content = match.group(0)
+    state.pos = match.end()
+    return True
 
 
-# Matches $$...$$ (display) and $...$ (inline) math spans. Display first so the
-# inline pattern doesn't eat the doubled dollars. We protect these from the
-# Markdown processor, which would otherwise mangle backslashes (\frac -> \\frac)
-# and underscores inside formulae.
-_MATH_RE = re.compile(r'(\$\$.+?\$\$|\$[^$\n]+?\$)', re.DOTALL)
+def _block_math(state, start: int, end: int, silent: bool) -> bool:
+    """A $$...$$ block spanning several lines."""
+    def text(n):
+        return state.src[state.bMarks[n] + state.tShift[n]:state.eMarks[n]].strip()
+
+    if state.is_code_block(start) or not text(start).startswith("$$") \
+            or "$$" in text(start)[2:]:
+        return False
+    for n in range(start + 1, end):
+        if text(n).endswith("$$"):
+            break
+        if "$$" in text(n) or state.sCount[n] < state.blkIndent:
+            return False
+    else:
+        return False
+    if not silent:
+        token = state.push("math_block", "", 0)
+        token.block = True
+        token.content = "\n".join(text(k) for k in range(start, n + 1))
+        state.line = n + 1
+    return True
 
 
-def _protect_math(text: str):
-    """Replace math spans with placeholders before Markdown runs. Returns the
-    modified text and a list of the original spans to restore afterwards."""
-    spans = []
-
-    def stash(m):
-        spans.append(m.group(1))
-        return f"\x00MATH{len(spans) - 1}\x00"
-
-    return _MATH_RE.sub(stash, text), spans
-
-
-def _restore_math(html_fragment: str, spans) -> str:
-    for i, span in enumerate(spans):
-        html_fragment = html_fragment.replace(f"\x00MATH{i}\x00", span)
-    return html_fragment
-
-
-# Matches <img ... src="..."> emitted by Python-Markdown.
-_IMG_RE = re.compile(r'<img\b[^>]*?\bsrc="([^"]*)"[^>]*>', re.IGNORECASE)
-
-
-def _filter_images(html_fragment: str) -> str:
+def _render_image(self, tokens, idx, options, env) -> str:
     """Keep only http(s) image URLs; replace local/relative ones with a visible
     placeholder. The tool never references local files: a pasted transcript may
     contain ![](screenshot.png) pointing at something we don't have and
-    shouldn't try to load, and a relative src could leak a path. Remote images
-    (![](https://...)) are passed through as-is."""
-    def repl(m):
-        src = m.group(1).strip()
-        if src.lower().startswith(("http://", "https://")):
-            # Add lazy loading + max-width so a remote image behaves in the page.
-            tag = m.group(0)
-            if "loading=" not in tag:
-                tag = tag[:-1] + ' loading="lazy">'
-            return tag
-        # Local/relative/data: not supported — show a clear placeholder.
-        return ('<span class="ai-chat-img-missing" '
-                'style="font-style:italic;opacity:0.7;">[image not included]</span>')
-    return _IMG_RE.sub(repl, html_fragment)
+    shouldn't try to load, and a relative src could leak a path."""
+    token = tokens[idx]
+    if str(token.attrs.get("src", "")).lower().startswith(("http://", "https://")):
+        token.attrSet("loading", "lazy")
+        return self.image(tokens, idx, options, env)
+    return ('<span class="ai-chat-img-missing" '
+            'style="font-style:italic;opacity:0.7;">[image not included]</span>')
 
 
-def _convert_body(md, body: str) -> str:
-    """Convert one turn's Markdown to HTML, protecting math spans and filtering
-    images. Shared by the chat and Word builders."""
-    if not body.strip():
-        return ""
-    protected, spans = _protect_math(body)
-    md.reset()
-    out = md.convert(protected)
-    out = _restore_math(out, spans)
-    return _filter_images(out)
+def make_markdown_converter() -> "MarkdownIt":
+    # "js-default" has tables built in and matches the online converter.
+    # html=False shows raw HTML as text and unsafe links (javascript:) are not
+    # linked. breaks=True keeps single line breaks. A code block's language is
+    # kept as a class so a highlighter can be added later.
+    md = MarkdownIt("js-default", {"html": False, "breaks": True})
+    # Carry maths through untouched (but escaped): Markdown would otherwise
+    # mangle the backslashes and underscores. Code blocks never reach these.
+    md.inline.ruler.before("escape", "math", _inline_math)
+    md.block.ruler.before("paragraph", "math_block", _block_math,
+                          {"alt": ["paragraph"]})
+    md.add_render_rule("math", lambda self, t, i, o, e: html.escape(t[i].content))
+    md.add_render_rule("math_block", lambda self, t, i, o, e:
+                       f"<p>{html.escape(t[i].content)}</p>\n")
+    md.add_render_rule("image", _render_image)
+    return md
 
 
-def turn_to_html(md: "markdown.Markdown", role: str, body: str) -> str:
-    inner = _convert_body(md, body)
+def turn_to_html(md: "MarkdownIt", role: str, body: str) -> str:
+    inner = md.render(body)
     label = ROLE_LABELS.get(role, role.title())
     return (
         f'      <div class="ai-chat-turn ai-chat-turn--{role}">\n'
@@ -214,8 +292,16 @@ def turn_to_html(md: "markdown.Markdown", role: str, body: str) -> str:
 
 
 def _indent(text: str, spaces: int) -> str:
+    """Indent generated HTML for readability, except inside <pre>, where the
+    extra spaces would show up in the code."""
     pad = " " * spaces
-    return "\n".join(pad + ln if ln else ln for ln in text.splitlines())
+    out = []
+    in_pre = False
+    for line in text.split("\n"):
+        out.append(line if in_pre or not line else pad + line)
+        if "<pre" in line or "</pre>" in line:
+            in_pre = line.rfind("<pre") > line.rfind("</pre>")
+    return "\n".join(out).rstrip("\n")
 
 
 # --------------------------------------------------------------------------- #
@@ -365,21 +451,24 @@ WORD_STYLES = {
 
 
 def _inline_style_body(inner: str, w: dict) -> str:
-    """Add inline styles to the common block tags Word respects."""
-    inner = inner.replace("<p>", f'<p style="{w["p"]}">')
-    inner = inner.replace("<pre>", f'<pre style="{w["pre"]}">')
-    inner = inner.replace("<code>", f'<code style="{w["code"]}">')
-    inner = inner.replace("<ul>", f'<ul style="{w["list"]}">')
-    inner = inner.replace("<ol>", f'<ol style="{w["list"]}">')
-    inner = inner.replace("<li>", f'<li style="{w["li"]}">')
-    inner = inner.replace("<table>", f'<table style="{w["table"]}">')
-    inner = inner.replace("<th>", f'<th style="{w["th"]}">')
-    inner = inner.replace("<td>", f'<td style="{w["td"]}">')
-    return inner
+    """Add inline styles to the common block tags Word respects. A style the
+    tag already has (a column's alignment) goes last, so it wins."""
+    styles = {"ul": w["list"], "ol": w["list"],
+              **{tag: w[tag] for tag in ("p", "pre", "code", "li", "table", "th", "td")}}
+
+    def add(match):
+        tag, attrs = match.group(1), match.group(2)
+        own = re.search(r'\sstyle="([^"]*)"', attrs)
+        if own:
+            attrs = attrs.replace(own.group(0), "")
+        extra = f" {own.group(1)};" if own else ""
+        return f'<{tag}{attrs} style="{styles[tag]}{extra}">'
+
+    return re.sub(r"<(pre|p|code|ul|ol|li|table|th|td)((?:\s[^>]*)?)>", add, inner)
 
 
 def word_turn_to_html(md, role, body, w: dict) -> str:
-    inner = _convert_body(md, body)
+    inner = md.render(body)
     inner = _inline_style_body(inner, w)
     label = ROLE_LABELS.get(role, role.title())
     role_style = w["role_user"] if role == "user" else w["role_bot"]
@@ -449,6 +538,9 @@ body {{ background: #ffffff; margin: 24px; }}
 .wt-body pre {{ {w["pre"]} }}
 .wt-body code {{ {w["code"]} }}
 .wt-body pre code {{ background: none; }}
+.wt-body table {{ {w["table"]} }}
+.wt-body th {{ {w["th"]} }}
+.wt-body td {{ {w["td"]} }}
 """
 
 
@@ -882,7 +974,8 @@ _THEME_WARM = r"""/* aichat-template.css — WARM theme
 
 # Bundled themes, selectable with --theme. The default theme is
 # INTERNAL_DEFAULT_CSS above. Precedence at write time:
-#   explicit --css-template file  >  --theme name  >  default
+#   explicit --css-template file  >  --theme name  >  aichat-template.css if
+#   it is in the folder  >  default
 THEMES = {
     "default": INTERNAL_DEFAULT_CSS,
     "dark": _THEME_DARK,
@@ -895,30 +988,50 @@ THEMES = {
 # CSS writing logic
 # --------------------------------------------------------------------------- #
 
-def resolve_css(write_mode: str, css_path: Path, template_path: Path,
-                theme: str = "default") -> str:
+def resolve_css(write_mode: str, css_path: Path, template: str | None = None,
+                theme: str | None = None) -> str:
     """Apply --write-css logic. Returns a short status string for reporting.
 
-    Precedence when writing: an existing --css-template file wins; otherwise the
-    named --theme is used; 'default' means the built-in default stylesheet.
+    template and theme are None when the user didn't ask for one. When writing,
+    what the user named wins; aichat-template.css is only the fallback, because
+    it ships with the tool and would otherwise always hide --theme.
     """
     if write_mode == "never":
         return "left CSS untouched (--write-css never)"
 
     if write_mode == "if-missing" and css_path.exists():
-        return f"kept existing {css_path.name} (--write-css if-missing)"
+        hint = " - add --write-css overwrite to change the look" \
+            if theme or template else ""
+        return f"kept existing {css_path.name} (--write-css if-missing){hint}"
 
     # We are writing (overwrite, or if-missing with no file present).
-    if template_path.exists():
+    if template is not None and not Path(template).exists():
+        sys.stderr.write(f"Warning: CSS template not found: {template}\n")
+    template_path = Path(template or DEFAULT_CSS_TEMPLATE)
+    css_path.parent.mkdir(parents=True, exist_ok=True)
+    if template_path.exists() and (template or not theme):
         css_path.write_text(template_path.read_text(encoding="utf-8"),
                             encoding="utf-8")
         return f"wrote {css_path.name} from template {template_path.name}"
 
-    css = THEMES.get(theme, INTERNAL_DEFAULT_CSS)
-    css_path.write_text(css, encoding="utf-8")
-    if theme != "default":
+    css_path.write_text(THEMES[theme or "default"], encoding="utf-8")
+    if theme:
         return f"wrote {css_path.name} from built-in '{theme}' theme"
     return f"wrote {css_path.name} from internal default"
+
+
+def read_transcript(path: Path) -> str:
+    """Read a transcript saved as UTF-8, UTF-16 (Notepad's 'Unicode') or, failing
+    those, the older Windows encoding."""
+    data = path.read_bytes()
+    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return data.decode("utf-16")
+    try:
+        return data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        sys.stderr.write(f"Warning: {path} is not UTF-8; reading it as Windows-1252. "
+                         "Check accented letters and quotes in the result.\n")
+        return data.decode("cp1252", errors="replace")
 
 
 # --------------------------------------------------------------------------- #
@@ -937,13 +1050,14 @@ def main(argv=None) -> int:
                         help=f"Output HTML file (default: {DEFAULT_OUTPUT})")
     parser.add_argument("--css", default=DEFAULT_CSS,
                         help=f"CSS file linked by the HTML (default: {DEFAULT_CSS})")
-    parser.add_argument("--css-template", default=DEFAULT_CSS_TEMPLATE,
+    parser.add_argument("--css-template", default=None,
                         help="Optional CSS template copied when writing CSS "
                              f"(default: {DEFAULT_CSS_TEMPLATE})")
     parser.add_argument("--theme", choices=["default", "dark", "minimal", "warm"],
-                        default="default",
-                        help="Built-in look to use when writing CSS. An existing "
-                             "--css-template file takes precedence (default: default).")
+                        default=None,
+                        help="Built-in look to use when writing CSS. Takes "
+                             f"precedence over {DEFAULT_CSS_TEMPLATE} unless you "
+                             "pass --css-template yourself.")
     parser.add_argument("--write-css", choices=["never", "if-missing", "overwrite"],
                         default="if-missing",
                         help="When to write the CSS file (default: if-missing)")
@@ -988,9 +1102,8 @@ def main(argv=None) -> int:
 
     output_path = Path(args.output)
     css_path = Path(args.css)
-    template_path = Path(args.css_template)
 
-    text = source_path.read_text(encoding="utf-8")
+    text = read_transcript(source_path)
     turns = parse_transcript(text)
     if not turns:
         sys.stderr.write(
@@ -1003,9 +1116,10 @@ def main(argv=None) -> int:
     css_href = os.path.relpath(css_path, output_path.parent) \
         if output_path.parent != Path(".") else css_path.name
     page = build_html(turns, css_href=css_href, title=args.title, math=args.math)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(page, encoding="utf-8")
 
-    css_status = resolve_css(args.write_css, css_path, template_path,
+    css_status = resolve_css(args.write_css, css_path, args.css_template,
                              theme=args.theme)
 
     print(f"Read {source_path}  ({len(turns)} turns)")
@@ -1026,11 +1140,12 @@ def main(argv=None) -> int:
             if word_path.parent != Path(".") else word_css_path.name
         word_page = build_word_html(turns, css_href=word_css_href,
                                     title=args.title, word_style=args.word_style)
+        word_path.parent.mkdir(parents=True, exist_ok=True)
         word_path.write_text(word_page, encoding="utf-8")
         word_css_path.write_text(build_word_css(args.word_style), encoding="utf-8")
         print(f"Word: wrote {word_path} (+ {word_css_path.name}, "
               f"'{args.word_style}' style)")
-        if args.theme != "default":
+        if args.theme not in (None, "default"):
             print(f"Note: --theme '{args.theme}' styles the chat page; the Word "
                   f"version uses its own '{args.word_style}' style.")
     elif args.word_style != "default":

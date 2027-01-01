@@ -149,7 +149,7 @@ It extracts the fenced Student and Toolkit turns from a collector record, then c
     </div>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/markdown-it@14.1.0/dist/markdown-it.min.js"></script>
+  <script src="lib/markdown-it-14.1.0.min.js"></script>
 
   <script>
       const WORD_BROWSER_CSS = {"default": "/* Word-friendly transcript styles (default) \u2014 browser view only.\n * Inline styles on each element are what survive a paste into Word; these\n * rules just tidy the browser view.\n */\nbody { background: #ffffff; margin: 24px; }\n.word-transcript { max-width: 680px; font-family: Calibri, Arial, sans-serif; }\n.wt { margin:0 0 18px 0; padding:0; }\n\n.wt-role { margin:0 0 6px 0; font-family:Arial,sans-serif; font-size:11pt; font-weight:bold; color:#444444; }\n.wt--user .wt-role { margin:0 0 6px 0; font-family:Arial,sans-serif; font-size:11pt; font-weight:bold; color:#1a4f8b; }\n.wt-body { margin:0; font-family:Calibri,Arial,sans-serif; font-size:11pt; color:#1a1a1a; line-height:1.5; }\n.wt-body p { margin:0 0 8px 0; }\n.wt-body ul, .wt-body ol { margin:0 0 8px 0; padding-left:22px; }\n.wt-body li { margin:0 0 3px 0; }\n.wt-body pre { margin:0 0 10px 0; padding:10px 12px; background:#f3f3f3; border:1px solid #cccccc; font-family:Consolas,monospace; font-size:10pt; white-space:pre-wrap; }\n.wt-body code { font-family:Consolas,monospace; font-size:10pt; background:#f3f3f3; }\n.wt-body pre code { background: none; }\n", "compact": "/* Word-friendly transcript styles (compact) \u2014 browser view only.\n * Inline styles on each element are what survive a paste into Word; these\n * rules just tidy the browser view.\n */\nbody { background: #ffffff; margin: 24px; }\n.word-transcript { max-width: 680px; font-family: Calibri, Arial, sans-serif; }\n.wt { margin:0 0 9px 0; padding:0; }\n.wt:last-child { border-bottom: none; }\n.wt-role { margin:0 0 2px 0; font-family:Arial,sans-serif; font-size:10pt; font-weight:bold; color:#444444; }\n.wt--user .wt-role { margin:0 0 2px 0; font-family:Arial,sans-serif; font-size:10pt; font-weight:bold; color:#1a4f8b; }\n.wt-body { margin:0; font-family:Calibri,Arial,sans-serif; font-size:10pt; color:#1a1a1a; line-height:1.35; }\n.wt-body p { margin:0 0 5px 0; }\n.wt-body ul, .wt-body ol { margin:0 0 5px 0; padding-left:20px; }\n.wt-body li { margin:0 0 1px 0; }\n.wt-body pre { margin:0 0 6px 0; padding:7px 9px; background:#f3f3f3; border:1px solid #cccccc; font-family:Consolas,monospace; font-size:9pt; white-space:pre-wrap; }\n.wt-body code { font-family:Consolas,monospace; font-size:9pt; background:#f3f3f3; }\n.wt-body pre code { background: none; }\n", "plain": "/* Word-friendly transcript styles (plain) \u2014 browser view only.\n * Inline styles on each element are what survive a paste into Word; these\n * rules just tidy the browser view.\n */\nbody { background: #ffffff; margin: 24px; }\n.word-transcript { max-width: 680px; font-family: Calibri, Arial, sans-serif; }\n.wt { margin:0 0 14px 0; padding:0; }\n.wt:last-child { border-bottom: none; }\n.wt-role { margin:0 0 4px 0; font-family:Calibri,Arial,sans-serif; font-size:11pt; font-weight:bold; color:#000000; }\n.wt--user .wt-role { margin:0 0 4px 0; font-family:Calibri,Arial,sans-serif; font-size:11pt; font-weight:bold; color:#000000; }\n.wt-body { margin:0; font-family:Calibri,Arial,sans-serif; font-size:11pt; color:#000000; line-height:1.5; }\n.wt-body p { margin:0 0 8px 0; }\n.wt-body ul, .wt-body ol { margin:0 0 8px 0; padding-left:22px; }\n.wt-body li { margin:0 0 3px 0; }\n.wt-body pre { margin:0 0 10px 0; padding:8px 10px; border:1px solid #cccccc; font-family:Consolas,monospace; font-size:10pt; white-space:pre-wrap; }\n.wt-body code { font-family:Consolas,monospace; font-size:10pt; }\n.wt-body pre code { background: none; }\n"};
@@ -278,6 +278,19 @@ It extracts the fenced Student and Toolkit turns from a collector record, then c
         }
 
         return CHAT_MARKDOWN.render(markdown).trim();
+      }
+
+      // Indent generated HTML for readability, except inside <pre>, where the
+      // extra spaces would show up in the code.
+      function indentHtml(html, pad) {
+        let inPre = false;
+        return html.split('\n').map((line, i) => {
+          const out = i === 0 || inPre ? line : pad + line;
+          if (line.includes('<pre') || line.includes('</pre>')) {
+            inPre = line.lastIndexOf('<pre') > line.lastIndexOf('</pre>');
+          }
+          return out;
+        }).join('\n');
       }
 
       function wordStyles(styleName) {
@@ -606,7 +619,7 @@ It extracts the fenced Student and Toolkit turns from a collector record, then c
           return `    <section class="ai-chat-turn ${cls}">
       <div class="ai-chat-role">${escapeHtml(label)}</div>
       <div class="ai-chat-bubble">
-        ${markdownToHtml(turn.content).replace(/\n/g, '\n        ')}
+        ${indentHtml(markdownToHtml(turn.content), '        ')}
       </div>
     </section>`;
         });
@@ -628,7 +641,7 @@ ${parts.join('\n\n')}
           return `  <div class="wt ${cls}" style="${s.turn}">
     <p class="wt-role" style="${roleStyle}">${escapeHtml(label)}</p>
     <div class="wt-body" style="${s.body}">
-      ${markdownToWordHtml(turn.content, styleName).replace(/\n/g, '\n      ')}
+      ${indentHtml(markdownToWordHtml(turn.content, styleName), '      ')}
     </div>
   </div>`;
         });
@@ -724,13 +737,15 @@ ${previewHtml}
 
         const blob = new Blob([doc], { type: 'text/html' });
         const url = URL.createObjectURL(blob);
-        const opened = window.open(url, '_blank', 'noopener');
-
-        if (!opened) {
-          URL.revokeObjectURL(url);
-          messageArea.textContent = 'The browser blocked the preview popup. Allow popups for this site and try again.';
-          return;
-        }
+        // A link click, not window.open: with 'noopener' that always returns
+        // null, which looks the same as a blocked popup.
+        const link = document.createElement('a');
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
 
         setTimeout(() => URL.revokeObjectURL(url), 60000);
         messageArea.textContent = 'Opened full preview in a new tab.';
@@ -748,7 +763,7 @@ ${previewHtml}
 
       function downloadWordHtml() {
         if (!isWordMode() || !htmlOutput.value) return;
-        const blob = new Blob([htmlOutput.value], { type: 'text/html' });
+        const blob = new Blob(['<!DOCTYPE html>\n<meta charset="utf-8">\n' + htmlOutput.value], { type: 'text/html' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
