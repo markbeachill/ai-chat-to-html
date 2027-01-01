@@ -16,6 +16,13 @@ mkdir -p "$OUT"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
+# Same contents in, same zip out, so an unchanged tool doesn't look updated.
+make_zip() {
+  ( cd "$WORK" && find "$2" -exec chmod u=rwX,go=rX {} + -exec touch -d '2026-01-01 00:00 UTC' {} + \
+      && find "$2" | LC_ALL=C sort | TZ=UTC zip -Xq "$1" -@ )
+  mv "$WORK/$1" "$OUT/$1"
+}
+
 # ---- slim: just the tool -------------------------------------------------- #
 SLIM="$WORK/ai-chat-to-html"
 mkdir -p "$SLIM"
@@ -43,8 +50,8 @@ MIT licensed.
 EOF
 cp LICENSE "$SLIM/LICENSE"
 
-( cd "$WORK" && zip -rq "ai-chat-to-html-tool.zip" "ai-chat-to-html" )
-mv "$WORK/ai-chat-to-html-tool.zip" "$OUT/"
+rm -f "$OUT/ai-chat-to-html-tool.zip"
+make_zip "ai-chat-to-html-tool.zip" "ai-chat-to-html"
 
 # ---- full: tool + examples + instructions --------------------------------- #
 FULL="$WORK/ai-chat-to-html-full"
@@ -82,8 +89,8 @@ Online instructions, examples and styling gallery:
    https://markbeachill.github.io/ai-chat-to-html/
 EOF
 
-( cd "$WORK" && zip -rq "ai-chat-to-html-full.zip" "ai-chat-to-html-full" )
-mv "$WORK/ai-chat-to-html-full.zip" "$OUT/"
+rm -f "$OUT/ai-chat-to-html-full.zip"
+make_zip "ai-chat-to-html-full.zip" "ai-chat-to-html-full"
 
 echo "Built:"
 ls -la "$OUT"/*.zip

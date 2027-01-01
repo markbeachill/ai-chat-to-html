@@ -11,7 +11,8 @@
     "sync": "node sync.js",
     "start": "npm run sync && electron .",
     "test": "npm run sync && node test/app.test.js",
-    "dist": "npm run sync && electron-builder"
+    "dist": "npm run sync && electron-builder --publish never",
+    "test:packaged": "node test/app.test.js --packaged"
   },
   "dependencies": {
     "@turbodocx/html-to-docx": "1.25.0",
@@ -19,7 +20,8 @@
   },
   "devDependencies": {
     "electron": "45.8.3",
-    "electron-builder": "26.18.0"
+    "electron-builder": "26.18.0",
+    "playwright-core": "1.63.0"
   },
   "build": {
     "appId": "io.github.markbeachill.aichattohtml",
@@ -36,24 +38,38 @@
       ]
     },
     "portable": {
-      "artifactName": "AI-Chat-to-HTML-${version}-portable.exe"
+      "artifactName": "AI-Chat-to-HTML-Windows-portable.exe"
     },
     "nsis": {
-      "artifactName": "AI-Chat-to-HTML-${version}-setup.exe",
+      "artifactName": "AI-Chat-to-HTML-Windows-setup.exe",
       "oneClick": true,
       "perMachine": false
     },
     "mac": {
       "target": [
-        "dmg"
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
       ],
-      "category": "public.app-category.productivity"
+      "category": "public.app-category.productivity",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "artifactName": "AI-Chat-to-HTML-Mac-${arch}.dmg"
     },
     "linux": {
       "target": [
         "AppImage"
       ],
-      "category": "Office"
+      "category": "Office",
+      "artifactName": "AI-Chat-to-HTML-Linux.AppImage"
     }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/markbeachill/ai-chat-to-html.git"
   }
 }

@@ -1,0 +1,123 @@
+# Builds and tests the desktop app on Windows, Mac and Linux.
+# On main it also publishes: when desktop/package.json has a new version, it
+# makes a GitHub release and puts the links on docs/download.html. The Python
+# tool's zips are refreshed whenever their contents change.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - .github/workflows/build.yml
+      - desktop/**
+      - docs/lib/**
+      - docs/example/**
+      - test/**
+      - aichatprocess.py
+      - aichat-template.css
+      - requirements.txt
+      - conversation-collector-prompt.md
+      - build-downloads.sh
+      - build-download-page.py
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+      - run: .venv/bin/python -m unittest discover test
+
+  app:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - run: npm ci
+      - run: npm run dist
+        env:
+          # Pull requests skip signing by default. Ours is ad-hoc and uses no secrets.
+          CSC_FOR_PULL_REQUEST: true
+      - name: Check the Mac apps are signed well enough to open
+        if: runner.os == 'macOS'
+        run: for app in dist/mac*/*.app; do codesign --verify --deep --strict --verbose=2 "$app"; done
+      - name: Test the packaged app
+        run: ${{ runner.os == 'Linux' && 'xvfb-run -a ' || '' }}npm run test:packaged
+      - name: Check the portable .exe opens a window
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Start-Process dist/AI-Chat-to-HTML-Windows-portable.exe
+          foreach ($i in 1..60) {
+            Start-Sleep 1
+            $w = Get-Process | Where-Object MainWindowTitle -eq 'AI Chat to HTML'
+            if ($w) { "Opened after $i seconds"; $w | Stop-Process; exit 0 }
+          }
+          throw 'No window appeared'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: app-${{ runner.os }}
+          path: |
+            desktop/dist/*.exe
+            desktop/dist/*.dmg
+            desktop/dist/*.AppImage
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: [python, app]
+    runs-on: ubuntu-latest
+    concurrency: publish
+    permissions:
+      contents: write
+      pages: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/download-artifact@v8
+        with:
+          path: built
+          merge-multiple: true
+      - name: Release a new version of the app
+        run: |
+          version=$(node -p "require('./desktop/package.json').version")
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "::notice::v$version is already released. Raise the version in desktop/package.json to release the app again."
+          else
+            gh release create "v$version" built/* --target "$GITHUB_SHA" --title "AI Chat to HTML $version" --generate-notes
+          fi
+          # Checked separately, so a re-run finishes a release that stopped half way.
+          grep -q "/download/v$version/" docs/download.html || python3 build-download-page.py "$version" built
+      - run: ./build-downloads.sh
+      - name: Update the website
+        run: |
+          git add docs/download.html docs/downloads
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update the download page'
+          git pull --rebase origin main
+          git push
+          # GitHub Pages ignores pushes made by a workflow, so ask for the update.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" \
+            || echo '::warning::Could not refresh the website. The next push to main will.'

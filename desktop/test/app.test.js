@@ -1,14 +1,20 @@
-// Drives the real app. Needs Playwright: npm test (on a headless Linux box, xvfb-run npm test).
+// Drives the real app: from source, or the build in dist/ with --packaged.
+// On a Linux machine with no screen, run it under xvfb-run.
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const JSZip = require('jszip');
-const { _electron } = require('playwright');
+const { _electron } = require('playwright-core');
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aichat-'));
 const shots = process.env.SHOTS;
 const root = path.join(__dirname, '..');
+const packaged = process.argv.includes('--packaged') && path.join(root, 'dist', {
+  win32: 'win-unpacked/AI Chat to HTML.exe',
+  darwin: `mac${process.arch === 'arm64' ? '-arm64' : ''}/AI Chat to HTML.app/Contents/MacOS/AI Chat to HTML`,
+  linux: 'linux-unpacked/ai-chat-to-html'
+}[process.platform]);
 
 const node = (id, parent, role, content, more = {}) =>
   [id, { id, parent, children: [], message: role && { author: { role }, content, recipient: 'all', metadata: {}, ...more } }];
@@ -34,15 +40,15 @@ const claude = [{
 
 (async () => {
   const launch = () => _electron.launch({
-    args: [root, ...(process.platform === 'linux' ? ['--no-sandbox'] : [])],
-    executablePath: process.env.APP || require('electron'),
+    args: [...(packaged ? [] : [root]), ...(process.platform === 'linux' ? ['--no-sandbox'] : [])],
+    executablePath: packaged || require('electron'),
     env: { ...process.env, AICHAT_DATA: path.join(tmp, 'data') }
   });
   let app = await launch();
   let page = await app.firstWindow();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  page.setDefaultTimeout(5000);
+  page.setDefaultTimeout(15000);
   const shot = async name => shots && page.screenshot({ path: path.join(shots, `${name}.png`) });
   const click = (name, scope = page) => scope.getByRole('button', { name, exact: true }).click();
   const clip = value => app.evaluate(({ clipboard }, v) => clipboard.writeText(v), value);
@@ -53,6 +59,9 @@ const claude = [{
     dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [file] });
   }, path.join(tmp, name));
   const turns = () => page.evaluate(() => chat.turns.map(t => [t.role, t.content]));
+
+  const ready = () => page.locator('#goStart[aria-current]').waitFor(); // set once the settings have loaded
+  await ready();
 
   // Collector: copy the prompt, keep an edited one, paste the reply back.
   await click('Copy collector prompt');
@@ -130,7 +139,8 @@ const claude = [{
   app = await launch();
   page = await app.firstWindow();
   page.on('pageerror', error => errors.push(error.message));
-  page.setDefaultTimeout(5000);
+  page.setDefaultTimeout(15000);
+  await ready();
   assert.equal(await page.inputValue('#theme'), 'dark');
   assert.equal(await page.locator('#promptPick option:checked').textContent(), 'Short');
   await page.getByRole('button', { name: /^My: chat\?/ }).click();

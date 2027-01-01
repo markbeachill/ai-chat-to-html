@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AI Chat to HTML: convert AI chats to web pages or Word</title>
-  <meta name="description" content="Turn a saved ChatGPT, Claude or other AI chat into a clean chat-style web page or a transcript for Word. Convert online or with a Python tool. Free, MIT licence.">
+  <meta name="description" content="Turn a saved ChatGPT, Claude or other AI chat into a clean chat-style web page or a transcript for Word. Convert online, in a desktop app or with a Python tool. Free, MIT licence.">
   <link rel="canonical" href="https://markbeachill.github.io/ai-chat-to-html/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="AI Chat to HTML">
   <meta property="og:url" content="https://markbeachill.github.io/ai-chat-to-html/">
   <meta property="og:title" content="AI Chat to HTML: convert AI chats to web pages or Word">
-  <meta property="og:description" content="Turn a saved ChatGPT, Claude or other AI chat into a clean chat-style web page or a transcript for Word. Convert online or with a Python tool. Free, MIT licence.">
+  <meta property="og:description" content="Turn a saved ChatGPT, Claude or other AI chat into a clean chat-style web page or a transcript for Word. Convert online, in a desktop app or with a Python tool. Free, MIT licence.">
   <meta property="og:image" content="https://markbeachill.github.io/ai-chat-to-html/share-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -34,7 +34,7 @@
     {
       "@type": "WebApplication",
       "name": "AI Chat to HTML online converter",
-      "description": "Turn a saved ChatGPT, Claude or other AI chat into a clean chat-style web page or a transcript for Word. Convert online or with a Python tool. Free, MIT licence.",
+      "description": "Turn a saved ChatGPT, Claude or other AI chat into a clean chat-style web page or a transcript for Word. Convert online, in a desktop app or with a Python tool. Free, MIT licence.",
       "url": "https://markbeachill.github.io/ai-chat-to-html/online-converter.html",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Any (in a web browser)",
@@ -51,8 +51,27 @@
     },
     {
       "@type": "SoftwareApplication",
+      "name": "AI Chat to HTML desktop app",
+      "description": "A free app for Windows, Mac and Linux that collects an AI chat, lets you edit it turn by turn, and saves it as a web page or Word file.",
+      "url": "https://markbeachill.github.io/ai-chat-to-html/app.html",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Windows, macOS, Linux",
+      "downloadUrl": "https://markbeachill.github.io/ai-chat-to-html/download.html",
+      "license": "https://opensource.org/license/mit",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "GBP"
+      },
+      "author": {
+        "@type": "Person",
+        "name": "Mark Beachill"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
       "name": "AI Chat to HTML Python tool",
-      "description": "Turn a saved ChatGPT, Claude or other AI chat into a clean chat-style web page or a transcript for Word. Convert online or with a Python tool. Free, MIT licence.",
+      "description": "Turn a saved ChatGPT, Claude or other AI chat into a clean chat-style web page or a transcript for Word. Convert online, in a desktop app or with a Python tool. Free, MIT licence.",
       "url": "https://markbeachill.github.io/ai-chat-to-html/tool.html",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Windows, macOS, Linux",
@@ -80,8 +99,9 @@
       <nav class="nav">
         <a href="index.html" aria-current="page">Home</a>
         <a href="instructions.html">Instructions</a>
+        <a href="app.html">App</a>
         <a href="online-converter.html">Online</a>
-        <a href="tool.html">Tool</a>
+        <a href="tool.html">Python</a>
         <a href="collector.html">Collector</a>
         <a href="styling.html">Styles</a>
         <a href="word.html">Word</a>
@@ -92,9 +112,9 @@
   <main>
     <div class="wrap">
 
-      <p class="eyebrow">Two ways to convert</p>
+      <p class="eyebrow">Three ways to convert</p>
       <h1>Turn AI chats into HTML pages.</h1>
-      <p class="lead">Use the online converter for a quick paste-and-copy workflow, or use the Python tool for local file-based conversion.</p>
+      <p class="lead">Use the online converter for a quick paste-and-copy workflow, the desktop app to collect and edit a chat, or the Python tool for the command line.</p>
 
       <div class="route-cards">
         <section class="route-card route-card-primary">
@@ -105,7 +125,14 @@
         </section>
 
         <section class="route-card">
-          <p class="eyebrow">Local route</p>
+          <p class="eyebrow">Most control</p>
+          <h2>Use the desktop app</h2>
+          <p>Collect a chat, edit it turn by turn and save a web page or Word file. It also opens ChatGPT and Claude exports.</p>
+          <a class="btn btn-ghost" href="app.html">See the app</a>
+        </section>
+
+        <section class="route-card">
+          <p class="eyebrow">Command line</p>
           <h2>Use the Python tool</h2>
           <p>Download the tool when you want repeatable file outputs, CSS templates, themes, and command-line control.</p>
           <a class="btn btn-ghost" href="tool.html">Get the Python tool</a>
@@ -151,7 +178,7 @@
       </div>
 
       <h2>The shared input format</h2>
-      <p>Both routes start with the same simple Markdown-style transcript. Use <code># **[USER]**</code> before user turns and <code># **[CHATBOT]**</code> before chatbot turns.</p>
+      <p>Every route can start from the same simple Markdown-style transcript. Use <code># **[USER]**</code> before user turns and <code># **[CHATBOT]**</code> before chatbot turns.</p>
 
       <pre><code># **[USER]**
 
@@ -169,9 +196,9 @@ Yes. Here is the explanation.</code></pre>
         </div>
 
         <div class="card">
-          <h3>Need the local tool?</h3>
-          <p>The Python route creates local HTML and CSS files and supports repeatable command-line conversion.</p>
-          <p style="margin-top:14px;"><a class="btn btn-ghost" href="tool.html">Use the Python tool</a></p>
+          <h3>Want to edit as you go?</h3>
+          <p>The desktop app shows each turn as its own block, with a live preview, and needs no markers.</p>
+          <p style="margin-top:14px;"><a class="btn btn-ghost" href="app.html">Use the desktop app</a></p>
         </div>
       </div>
 
