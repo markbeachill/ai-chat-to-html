@@ -190,6 +190,9 @@ But raw HTML support should be treated as a separate, explicit feature decision 
 
 ## Python route
 
+> Update: the Python route now uses `markdown-it-py`, because nested lists, raw
+> HTML and tables were being handled differently from the online converter.
+
 The Python route already uses a Markdown library.
 
 Recommendation:

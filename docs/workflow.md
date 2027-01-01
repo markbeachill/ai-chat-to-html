@@ -28,7 +28,7 @@ conversation structure clearly. The role lines keep the turns easy to scan.
 
 ## Stage 3 — Convert to HTML and CSS
 
-Run `aichat.py` to turn the transcript into a complete HTML page and a separate
+Run `aichatprocess.py` to turn the transcript into a complete HTML page and a separate
 CSS file. The page shows the chat with distinct treatment for user and chatbot
 turns; the CSS makes it look like a generic chat window. See the
 [processor requirements](requirements.md) for the exact behaviour and options.

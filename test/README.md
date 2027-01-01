@@ -1,6 +1,9 @@
 # Test files
 
-This folder contains manual regression material for checking the online converter.
+`test_aichatprocess.py` checks the Python tool. From the repo root, run
+`python3 -m unittest discover test`.
+
+The rest of this folder is manual regression material for checking the online converter.
 
 ## `online-markdown-regression.md`
 

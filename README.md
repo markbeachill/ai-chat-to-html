@@ -51,7 +51,7 @@ The result should still be checked before conversion, especially for missing tur
 | `--output` | `aichat.html` | Output HTML file |
 | `--css` | `aichat.css` | CSS file the HTML links to |
 | `--css-template` | `aichat-template.css` | Optional template copied when writing CSS |
-| `--theme` | `default` | Built-in look: `default`, `dark`, `minimal`, `warm` |
+| `--theme` | — | Built-in look: `default`, `dark`, `minimal`, `warm` |
 | `--write-css` | `if-missing` | `never`, `if-missing`, or `overwrite` |
 | `--word-output` | — | Also write a Word-friendly transcript to this file |
 | `--word-style` | `default` | Word look: `default`, `compact`, `plain` |
@@ -65,8 +65,8 @@ python3 aichatprocess.py --source mychat.txt --output mychat.html --write-css ov
 ### How the CSS gets written
 
 With `--write-css` set to `if-missing` (default) or `overwrite`, the tool writes
-the CSS file by copying `aichat-template.css` if that file exists, or falling
-back to a stylesheet built into the script. So it works on a clean folder, and
+the CSS file from the `--theme` you name. Without one, it copies
+`aichat-template.css` if that file exists, or falls back to a stylesheet built into the script. So it works on a clean folder, and
 you can customise the design by editing the template and re-running with
 `--write-css overwrite`. With `never`, the CSS file is left untouched.
 
@@ -90,9 +90,9 @@ Pick a built-in look with `--theme`:
 python3 aichatprocess.py --theme dark --write-css overwrite
 ```
 
-The bundled themes are `default`, `dark`, `minimal` and `warm`. An explicit
-`--css-template` file still takes precedence, so you can start from a theme and
-customise it.
+The bundled themes are `default`, `dark`, `minimal` and `warm`. `--theme` takes
+precedence over the `aichat-template.css` in the folder; a file you name with
+`--css-template` takes precedence over both.
 
 To get a copy you can paste into Microsoft Word, add `--word-output`:
 
@@ -140,7 +140,7 @@ This repo is Pages-ready with no build step:
 ai-chat-to-html/
 ├── README.md              This file
 ├── LICENSE                MIT
-├── requirements.txt       Pins Python-Markdown
+├── requirements.txt       Pins markdown-it-py
 ├── aichatprocess.py       The processor
 ├── aichat-template.css    Editable CSS template
 ├── conversation-collector-prompt.md  Optional prompt for assisted transcript capture

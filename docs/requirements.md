@@ -1,6 +1,6 @@
 # Processor requirements
 
-`aichat.py` converts a marked-up chat transcript into a complete HTML page and,
+`aichatprocess.py` converts a marked-up chat transcript into a complete HTML page and,
 optionally, a CSS file. It preserves the Markdown inside each turn, converts it
 to HTML, and wraps the turns so they display like a generic chat window.
 
@@ -19,18 +19,19 @@ Defaults, all assumed to be in the current folder unless overridden:
 
 ## Transcript format
 
-Each turn begins with a line that contains a role token: `[USER]` or
-`[CHATBOT]`. Matching is case-insensitive and flexible — the rest of the line
-(the `#`, the `**`, any punctuation) is ignored, so `# **[USER]**`, `[user]`,
-and `## [Chatbot]:` all work. Everything until the next role line is that
+Each turn begins with a marker line holding a role token: `[USER]` or
+`[CHATBOT]`. Matching is case-insensitive and flexible, so `# **[USER]**`,
+`[user]`, and `## [Chatbot]:` all work. The token must open a heading or sit on
+a line of its own: a mention inside a sentence or a code block is ordinary text. Everything until the next role line is that
 turn's body and is treated as Markdown.
 
 Text before the first role line is ignored (with a warning).
 
 ## Conversion rules
 
-- Turn bodies are converted with [Python-Markdown](https://pypi.org/project/Markdown/)
-  (`fenced_code`, `tables`, `sane_lists`, `nl2br`).
+- Turn bodies are converted with [markdown-it-py](https://pypi.org/project/markdown-it-py/),
+  the Python port of the library the online converter uses.
+- Raw HTML in a turn is shown as text, never interpreted as page markup.
 - Fenced code blocks are rendered as **visible, escaped code** — never
   interpreted as page markup. A transcript containing HTML examples stays safe.
 - The code block's language tag is preserved as a CSS class so a syntax
@@ -49,7 +50,8 @@ Safe by default. The default mode is `if-missing`.
 | `if-missing` | Write the CSS file only if it does not already exist. |
 | `overwrite` | Always (re)write the CSS file. |
 
-When writing (either `overwrite`, or `if-missing` with no file present): if the
+When writing (either `overwrite`, or `if-missing` with no file present): a file
+named with `--css-template` wins, then a `--theme`. With neither, if the default
 template file exists it is copied verbatim into the CSS file; otherwise an
 internal default stylesheet built into the script is written. This means the
 tool works on a clean folder, and the design can be customised later by creating
@@ -79,9 +81,9 @@ easy to find and copy:
 <!-- ******************************************** -->
 <!-- ******************************************** -->
 
-<main class="ai-chat-page">
+<div class="ai-chat-page">
   ...
-</main>
+</div>
 
 <!-- ... matching COPY CHAT HTML END block ... -->
 ```
