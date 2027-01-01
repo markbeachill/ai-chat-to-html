@@ -1,15 +1,10 @@
 # AI Chat to HTML
 
-AI Chat to HTML now has two routes: use the browser-based online converter for quick paste-and-copy conversion, or use the Python tool for local file-based processing.
+Turn an AI chat into a self-contained web page that looks like a chat window, or into a transcript you can paste into Word.
 
-Turn a marked-up chat transcript into a complete, self-contained HTML page that
-looks like a generic chat window — plus a separate, reusable CSS file.
+**[Use the online converter](https://markbeachill.github.io/ai-chat-to-html/online-converter.html)**, or run the Python tool on your own computer for repeatable files, themes and your own CSS.
 
-It's built for a simple workflow: paste a conversation into a Markdown file,
-edit it as text, then convert it to a finished web page you can publish or copy
-into another site.
-
-**[Visit the site](https://markbeachill.github.io/ai-chat-to-html/)** · [Instructions](https://markbeachill.github.io/ai-chat-to-html/instructions.html) · [Example](https://markbeachill.github.io/ai-chat-to-html/example.html) · [Collector](https://markbeachill.github.io/ai-chat-to-html/collector.html)
+[Website](https://markbeachill.github.io/ai-chat-to-html/) · [Instructions](https://markbeachill.github.io/ai-chat-to-html/instructions.html) · [Example](https://markbeachill.github.io/ai-chat-to-html/example.html) · [Collector](https://markbeachill.github.io/ai-chat-to-html/collector.html) ·
 [Workflow](docs/workflow.md) · [Requirements](docs/requirements.md)
 
 ## Quickstart
@@ -171,23 +166,10 @@ ai-chat-to-html/
 │       ├── aichat.txt  aichat.html  aichat.css  aichat-word.html
 │       ├── themes/         Theme demo pages
 │       └── word/           Word-style demo pages
-    ├── aichat.txt  aichat.html  aichat.css
-    └── themes/             Alternate stylesheets + rendered demos
 ```
 
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Update the copyright line with your name.
+MIT — see [LICENSE](LICENSE).
 
-
-The online converter includes chat-style and Word-friendly output, inline or separate CSS, and a chat style choice for chat-style HTML.
-
-
-## Online route
-
-Use the documentation site's Online page to paste a marked transcript, choose chat-style or Word-friendly HTML, preview the result, and copy the generated HTML.
-
-## Python tool route
-
-Use `aichatprocess.py` locally when you want repeatable file outputs, CSS templates, themes, and command-line options.
