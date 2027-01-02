@@ -17,6 +17,11 @@ on:
   pull_request:
     paths: *paths
   workflow_dispatch:
+    inputs:
+      update:
+        description: 'Leave empty. app-updates.yml fills in the version when it releases updated packages.'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -33,6 +38,15 @@ jobs:
         working-directory: desktop
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Write the new version into this copy
+        if: inputs.update
+        shell: bash
+        working-directory: .
+        run: node .github/app-update.mjs apply "$UPDATE"
+        env:
+          UPDATE: ${{ inputs.update }}
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -71,6 +85,45 @@ jobs:
             desktop/dist/*.AppImage
           if-no-files-found: error
 
+  dependabot-merge:
+    name: Merge the Dependabot update
+    # Merges an update to Electron or another npm package by itself, once the jobs above have
+    # opened the real app and every other check on the pull request has passed. Anything that
+    # fails stays open. The merge itself releases nothing: app-updates.yml does that once a month.
+    needs: app
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.head_ref, 'dependabot/npm_and_yarn/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+      BRANCH: ${{ github.head_ref }}
+    steps:
+      - name: Wait for every other check, then merge
+        run: |
+          while true; do
+            checks=$(gh api "repos/$REPO/commits/$SHA/check-runs?per_page=100" --jq '.check_runs[] | select(.name != "Merge the Dependabot update") | "\(.conclusion // "waiting") \(.name)"')
+            if grep -vE '^(success|skipped|neutral|waiting) ' <<< "$checks"; then
+              echo "::error::Not merged, because the checks above did not pass."
+              exit 1
+            fi
+            grep -q '^waiting ' <<< "$checks" || break
+            sleep 30
+          done
+          grep '^success ' <<< "$checks"
+          gh api -X PUT "repos/$REPO/pulls/$PR/merge" -f merge_method=squash -f sha="$SHA" --jq .message
+          gh api -X DELETE "repos/$REPO/git/refs/heads/$BRANCH" || true
+
   publish:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: app
@@ -85,17 +138,30 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: main
+          fetch-depth: 0
       - uses: actions/download-artifact@v8
         with:
           path: built
           merge-multiple: true
+      - name: Put the new version on main
+        if: inputs.update
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node .github/app-update.mjs apply "$UPDATE"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -qam "Release $UPDATE with updated packages"
+          git push origin HEAD:main
+          echo "RELEASE_COMMIT=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+        env:
+          UPDATE: ${{ inputs.update }}
       - name: Release a new version of the app
         run: |
           version=$(node -p "require('./desktop/package.json').version")
           if gh release view "v$version" >/dev/null 2>&1; then
             echo "::notice::v$version is already released. Raise the version in desktop/package.json to release the app again."
           else
-            gh release create "v$version" built/* --target "$GITHUB_SHA" --title "AI Chat to HTML $version" --generate-notes
+            gh release create "v$version" built/* --target "${RELEASE_COMMIT:-$GITHUB_SHA}" --title "AI Chat to HTML $version" --generate-notes
           fi
           # Checked separately, so a re-run finishes a release that stopped half way.
           grep -q "/download/v$version/" docs/download.html || python3 build-download-page.py "$version" built
