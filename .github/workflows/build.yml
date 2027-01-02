@@ -158,6 +158,13 @@ jobs:
       - name: Release a new version of the app
         run: |
           version=$(node -p "require('./desktop/package.json').version")
+          # Another merge may have raised the version on main while this one was building.
+          # These files are then older than that version, so leave it to the newer build.
+          built=$(git show "${RELEASE_COMMIT:-$GITHUB_SHA}:desktop/package.json" | node -p "JSON.parse(require('fs').readFileSync(0)).version")
+          if [ "$built" != "$version" ]; then
+            echo "::notice::This build is $built, but main is now at $version. The newer build will release it."
+            exit 0
+          fi
           if gh release view "v$version" >/dev/null 2>&1; then
             echo "::notice::v$version is already released. Raise the version in desktop/package.json to release the app again."
           else
