@@ -156,8 +156,32 @@ function mathsBlock(state, line, lastLine, silent) {
 
 // MathML, which browsers draw themselves, so a saved page needs no fonts or scripts.
 function formulaToMathml(tex, display) {
-  return window.katex.renderToString(tex, { output: 'mathml', displayMode: display, throwOnError: true })
-    .replace(/^<span class="katex">|<\/span>$/g, '');
+  return spacedFunctions(window.katex.renderToString(tex, { output: 'mathml', displayMode: display, throwOnError: true })
+    .replace(/^<span class="katex">|<\/span>$/g, ''));
+}
+
+// KaTeX follows a name such as sin or lim with an invisible sign, which neither
+// Word nor browsers give any room, so "sin x" would read "sinx". Add a thin
+// space after the name, or after its subscript, unless a bracket comes next.
+function spacedFunctions(mathml) {
+  const open = []; // the elements we are inside, and whether each ends with a name
+  let out = '';
+  for (let at = 0; at < mathml.length;) {
+    const [piece, closing, tag] = mathml.slice(at).match(/^<(\/?)([\w-]+)[^>]*>|^[^<]+/);
+    out += piece;
+    at += piece.length;
+    if (!tag) {
+      if (piece === '\u2061') open.at(-1).name = true;
+    } else if (!closing) {
+      open.push({ tag, name: false });
+    } else if (open.pop().name) {
+      const rest = mathml.slice(at);
+      const parent = open.at(-1);
+      if (/^m(sub|sup|under|over)/.test(parent.tag) || rest.startsWith('</mrow>')) parent.name = true;
+      else if (!/^(<\/|(<mrow>)?<mo[^>]*>[([{])/.test(rest)) out += '<mspace width="0.1667em"></mspace>';
+    }
+  }
+  return out;
 }
 
 // Browsers ignore MathML's request for bold, script or blackboard letters and

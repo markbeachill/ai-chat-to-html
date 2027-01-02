@@ -114,7 +114,7 @@ function mathmlToOmml(mathml, display) {
         const sides = (node.getAttribute('columnalign') || '').split(' ');
         const columns = Array.from({ length: width }, (_, n) =>
           `<m:mc><m:mcPr><m:count m:val="1"/><m:mcJc m:val="${/^(left|right)$/.test(sides[n]) ? sides[n] : 'center'}"/></m:mcPr></m:mc>`);
-        return `<m:m><m:mPr><m:mcs>${columns.join('')}</m:mcs></m:mPr>${rows.map(cells =>
+        return `<m:m><m:mPr><m:plcHide m:val="1"/><m:mcs>${columns.join('')}</m:mcs></m:mPr>${rows.map(cells =>
           `<m:mr>${cells.join('')}${'<m:e/>'.repeat(width - cells.length)}</m:mr>`).join('')}</m:m>`;
       }
       default: return row(node); // mrow, mstyle, mpadded
@@ -130,12 +130,14 @@ function placeEquations(text, equations) {
     if (pieces.length === 1) continue;
     const run = t.parentNode;
     // A formula can only be centred on its own line if nothing shares that line.
-    const alone = run.parentNode.textContent.trim() === t.textContent.trim() && pieces.length === 3 && !pieces[0].trim() && !pieces[2].trim();
+    const alone = run.parentNode.textContent.trim() === t.textContent.trim() && pieces.length === 3 && equations[pieces[1]].startsWith('<m:oMathPara') && !pieces[0].trim() && !pieces[2].trim();
     pieces.forEach((piece, i) => {
       if (i % 2) {
         const equation = new DOMParser().parseFromString(equations[piece], 'application/xml').documentElement;
         const inner = alone ? equation : equation.getElementsByTagNameNS(OMML, 'oMath')[0] || equation;
         run.before(doc.importNode(inner, true));
+        // Word centres an equation that is alone in its paragraph, unless text follows it.
+        if (!alone && pieces.length === 3 && !pieces[2]) pieces[2] = ' ';
       } else if (piece && !(alone && !piece.trim())) {
         const copy = run.cloneNode(true);
         const words = copy.getElementsByTagNameNS(WORDML, 't')[0];
