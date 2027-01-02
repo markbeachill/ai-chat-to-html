@@ -11,12 +11,14 @@ const ACCENTS = { '^': '\u0302', '~': '\u0303', '˜': '\u0303', '˙': '\u0307', 
   'ˇ': '\u030C', '´': '\u0301', '`': '\u0300', 'ˋ': '\u0300', 'ˊ': '\u0301', '˘': '\u0306', '¯': '\u0304', 'ˉ': '\u0304', '˚': '\u030A' };
 const LINES = '‾―_\u00AF\u0332';
 const BIG = /^[∑∏∐∫∬∭∮∯∰⋃⋂⋁⋀⨁⨂⨀⨄⨆]$/;
+// Word draws a dotted box in an empty slot, so those hold a zero-width space.
+const BLANK = '<m:r><m:t>\u200B</m:t></m:r>';
 const LETTERS = { 'double-struck': 'double-struck', script: 'script', fraktur: 'fraktur', 'sans-serif': 'sans-serif', monospace: 'monospace' };
 
 function mathmlToOmml(mathml, display) {
   const math = new DOMParser().parseFromString(mathml, 'application/xml').documentElement;
   if (math.localName !== 'math') throw new Error('That formula could not be read.');
-  const body = list([...math.children]);
+  const body = list([...math.children]).replace(/<m:e(\/>|><\/m:e>)/g, `<m:e>${BLANK}</m:e>`);
   return display ? `<m:oMathPara xmlns:m="${OMML}"><m:oMath>${body}</m:oMath></m:oMathPara>` : `<m:oMath xmlns:m="${OMML}">${body}</m:oMath>`;
 
   function run(node, text = node.textContent) {
@@ -79,7 +81,7 @@ function mathmlToOmml(mathml, display) {
   function item(node) {
     if (!node) return '';
     const kids = [...node.children];
-    const at = (tag, n) => `<m:${tag}>${item(kids[n])}</m:${tag}>`;
+    const at = (tag, n) => `<m:${tag}>${item(kids[n]) || BLANK}</m:${tag}>`;
     if (bigSign(node)) return big(node, bigSign(node), '');
     switch (node.localName) {
       case 'semantics': return item(kids[0]);
@@ -114,7 +116,7 @@ function mathmlToOmml(mathml, display) {
         const sides = (node.getAttribute('columnalign') || '').split(' ');
         const columns = Array.from({ length: width }, (_, n) =>
           `<m:mc><m:mcPr><m:count m:val="1"/><m:mcJc m:val="${/^(left|right)$/.test(sides[n]) ? sides[n] : 'center'}"/></m:mcPr></m:mc>`);
-        return `<m:m><m:mPr><m:plcHide m:val="1"/><m:mcs>${columns.join('')}</m:mcs></m:mPr>${rows.map(cells =>
+        return `<m:m><m:mPr><m:mcs>${columns.join('')}</m:mcs></m:mPr>${rows.map(cells =>
           `<m:mr>${cells.join('')}${'<m:e/>'.repeat(width - cells.length)}</m:mr>`).join('')}</m:m>`;
       }
       default: return row(node); // mrow, mstyle, mpadded
