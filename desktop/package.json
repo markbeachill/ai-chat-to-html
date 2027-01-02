@@ -1,7 +1,7 @@
 {
   "name": "ai-chat-to-html",
   "productName": "AI Chat to HTML",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Turn AI chats into web pages and Word documents",
   "author": "Mark Beachill",
   "license": "MIT",

@@ -118,13 +118,14 @@ const server = http.createServer((request, response) => {
   const body = page.locator('.turn .body');
   assert.equal(await body.locator('math').count(), 3);
   assert.match(await body.innerText(), /\$5 and \$10, [^]*not \$\\bad\{\$/);
-  await page.evaluate(() => importText('[USER]\n| A |\n| - |\n| $x$ |\n\n$\\sin x$ $\\begin{matrix} a \\\\ \\end{matrix}$'));
+  await page.evaluate(() => importText('[USER]\n| A |\n| - |\n| $x$ |\n\n$\\sin x$ $\\begin{matrix} a & b \\\\ c \\\\ {} & d \\end{matrix}$'));
   await page.waitForFunction(() => chat.turns[0].content.startsWith('| A'));
   const small = await download('Save Word file');
   const smallXml = await (await JSZip.loadAsync(small.data)).file('word/document.xml').async('string');
   assert.match(smallXml, /<\/m:oMath><w:r>(?:(?!<w:p>).)*?<w:t[^>]*> </s); // so Word leaves it where it is
   assert.match(smallXml, />sin<(?:(?!<m:t).)*<m:t[^>]*>\u2009</s);
-  assert.match(smallXml, /<m:plcHide m:val="1"\/>/);
+  assert.match(smallXml, /<m:e><m:r><m:t>\u200B</); // or Word draws a box in the empty cell
+  assert.doesNotMatch(smallXml, /<m:e(\/>|><\/m:e>)/);
   await page.evaluate(() => importText('[USER]\n$a$ $b$ $c$'));
   await page.waitForFunction(() => chat.turns[0].content.startsWith('$a'));
   await click('Settings');
