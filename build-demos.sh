@@ -36,4 +36,7 @@ for s in default compact plain; do
 done
 rm -f /tmp/_discard.html /tmp/_discard.css
 
+# The web and desktop apps' styles.
+node build-app-demos.js
+
 echo "Demos regenerated into $EX/"

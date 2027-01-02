@@ -3,19 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Styling &mdash; AI Chat to HTML</title>
-  <meta name="description" content="Change how your converted AI chat looks with built-in themes or your own stylesheet.">
+  <title>Styles &mdash; AI Chat to HTML</title>
+  <meta name="description" content="Choose a style for your converted AI chat and change any of its colours, for web pages and for Word.">
   <link rel="canonical" href="https://markbeachill.github.io/ai-chat-to-html/styling.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="AI Chat to HTML">
   <meta property="og:url" content="https://markbeachill.github.io/ai-chat-to-html/styling.html">
-  <meta property="og:title" content="Styling &mdash; AI Chat to HTML">
-  <meta property="og:description" content="Change how your converted AI chat looks with built-in themes or your own stylesheet.">
+  <meta property="og:title" content="Styles &mdash; AI Chat to HTML">
+  <meta property="og:description" content="Choose a style for your converted AI chat and change any of its colours, for web pages and for Word.">
   <meta property="og:image" content="https://markbeachill.github.io/ai-chat-to-html/share-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="AI Chat to HTML: turn AI chats into HTML pages">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="lib/icon.png">
   <link rel="stylesheet" href="site.css">
 </head>
 <body>
@@ -24,13 +25,10 @@
       <a class="brand" href="index.html">AI Chat <span>&rarr;</span> HTML</a>
       <nav class="nav">
         <a href="index.html">Home</a>
-        <a href="instructions.html">Instructions</a>
-        <a href="app.html">App</a>
-        <a href="online-converter.html">Online</a>
-        <a href="tool.html">Python</a>
-        <a href="collector.html">Collector</a>
-        <a href="styling.html" aria-current="page">Styles</a>
-        <a href="word.html">Word</a>
+        <a href="web-app/index.html">Web app</a>
+        <a href="app.html">Desktop app</a>
+        <a href="instructions.html" aria-current="true">Guide</a>
+        <a href="download.html">Download</a>
       </nav>
     </div>
   </header>
@@ -38,125 +36,106 @@
   <main>
     <div class="wrap">
       <p class="eyebrow">Styles</p>
-      <h1>Style the chat output.</h1>
-      <p class="lead">The Python tool's page appearance lives in a separate
-        stylesheet. The online converter can also generate inline or separate CSS. Change that file and every page the tool makes changes with
-        it &mdash; the conversation content stays exactly the same.</p>
+      <h1>Choose a style, then make it yours.</h1>
+      <p class="lead">The web and desktop apps have four styles for web pages and three for Word. You can change the colours in all of them.</p>
 
-      <h2>How it works</h2>
-      <p>The quickest way to change the look is the <code>--theme</code> switch,
-        which picks one of the built-in themes below:</p>
-      <pre><code>python3 aichatprocess.py --theme dark --write-css overwrite</code></pre>
-      <p>For a fully custom look, the tool also reads a template file. With
-        no <code>--theme</code>, it copies <code>aichat-template.css</code> if that
-        is in the folder; a file you name with <code>--css-template</code> always
-        wins. So you can start from a theme file, edit it, and pass it as your
-        template:</p>
-      <pre><code>python3 aichatprocess.py --css-template my-theme.css --write-css overwrite</code></pre>
-      <p>Because the styles are namespaced under <code>.ai-chat-page</code>, a
-        theme stays self-contained &mdash; you can drop the result into a larger site
-        without its styles leaking out. Full details are in the
-        <a href="reference.html">reference</a>.</p>
-
-      <h2>Four looks, same chat</h2>
-      <p>Each of these is the <a href="example.html">example conversation</a>,
-        rendered live with a different stylesheet. Nothing about the transcript
-        changed &mdash; only the template.</p>
-
+      <h2>Web page styles</h2>
+      <p>This is the same chat in each style, and once more with its own colours.</p>
       <div class="themes">
         <div class="theme-card">
           <div class="frame-wrap">
             <div class="demo-bar"><i></i><i></i><i></i></div>
-            <iframe class="demo-frame" src="example/aichat.html" height="320"
-                    title="Default theme" loading="lazy"></iframe>
+            <iframe class="demo-frame" src="example/app/default.html" height="320" title="Default style" loading="lazy"></iframe>
           </div>
           <div class="theme-meta">
             <h3>Default</h3>
-            <p>The built-in look: light, rounded bubbles, blue user turns.</p>
-            <a href="example/aichat.html">Open full page &rarr;</a>
+            <p>Light, with a pale blue bubble for the user.</p>
+            <a href="example/app/default.html">Open full page &rarr;</a>
           </div>
         </div>
-
         <div class="theme-card">
           <div class="frame-wrap">
             <div class="demo-bar"><i></i><i></i><i></i></div>
-            <iframe class="demo-frame" src="example/themes/example-dark.html" height="320"
-                    title="Dark theme" loading="lazy"></iframe>
+            <iframe class="demo-frame" src="example/app/dark.html" height="320" title="Dark style" loading="lazy"></iframe>
           </div>
           <div class="theme-meta">
             <h3>Dark</h3>
-            <p>Low-light palette with a bright accent and deep code blocks.</p>
-            <a href="example/themes/example-dark.html">Open full page &rarr;</a>
+            <p>Light text on deep blue, with a strong blue user bubble.</p>
+            <a href="example/app/dark.html">Open full page &rarr;</a>
           </div>
         </div>
-
         <div class="theme-card">
           <div class="frame-wrap">
             <div class="demo-bar"><i></i><i></i><i></i></div>
-            <iframe class="demo-frame" src="example/themes/example-minimal.html" height="320"
-                    title="Minimal theme" loading="lazy"></iframe>
+            <iframe class="demo-frame" src="example/app/minimal.html" height="320" title="Minimal style" loading="lazy"></iframe>
           </div>
           <div class="theme-meta">
             <h3>Minimal</h3>
-            <p>No bubbles &mdash; hairline rules and labels carry the structure.</p>
-            <a href="example/themes/example-minimal.html">Open full page &rarr;</a>
+            <p>White throughout, with fine outlines.</p>
+            <a href="example/app/minimal.html">Open full page &rarr;</a>
           </div>
         </div>
-
         <div class="theme-card">
           <div class="frame-wrap">
             <div class="demo-bar"><i></i><i></i><i></i></div>
-            <iframe class="demo-frame" src="example/themes/example-warm.html" height="320"
-                    title="Warm theme" loading="lazy"></iframe>
+            <iframe class="demo-frame" src="example/app/warm.html" height="320" title="Warm style" loading="lazy"></iframe>
           </div>
           <div class="theme-meta">
             <h3>Warm</h3>
-            <p>Soft paper background, rounded terracotta bubbles.</p>
-            <a href="example/themes/example-warm.html">Open full page &rarr;</a>
+            <p>Cream and soft orange.</p>
+            <a href="example/app/warm.html">Open full page &rarr;</a>
+          </div>
+        </div>
+        <div class="theme-card">
+          <div class="frame-wrap">
+            <div class="demo-bar"><i></i><i></i><i></i></div>
+            <iframe class="demo-frame" src="example/app/own.html" height="320" title="Your own colours style" loading="lazy"></iframe>
+          </div>
+          <div class="theme-meta">
+            <h3>Your own colours</h3>
+            <p>The Default style with six colours changed.</p>
+            <a href="example/app/own.html">Open full page &rarr;</a>
           </div>
         </div>
       </div>
 
-      <div class="note">
-        <strong>Make your own.</strong> Copy any of the theme files in
-        <code>example/themes/</code> as a starting point, change the colours and
-        fonts at the top, and pass it with <code>--css-template</code>. Each one
-        is a complete, self-contained stylesheet.
+      <h2>Changing colours</h2>
+      <p>Press <strong>Colours</strong> beside the preview and click a colour to change it. The preview follows as you choose.</p>
+      <ul>
+        <li><strong>Web pages:</strong> the bubble and text for each speaker, the names, links, borders, and the chat and page backgrounds.</li>
+        <li><strong>Word:</strong> each speaker&rsquo;s name, the text, headings and links. The <a href="word.html">Word page</a> shows its three styles.</li>
+      </ul>
+      <p>Each style remembers its own colours for every chat. <strong>Reset colours</strong> puts that style back as it was.</p>
+
+      <h2>Going further with CSS</h2>
+      <p>For fonts, sizes and spacing, add your own CSS in Settings. It goes after the style, so your rules win:</p>
+      <pre><code>.ai-chat-page .ai-chat-bubble { font-size: 18px; }</code></pre>
+
+      <h2>In your own website</h2>
+      <p><strong>Copy HTML</strong> gives you the chat with its styles, ready to paste into a page. The styles only apply inside <code>.ai-chat-page</code>, so they won&rsquo;t change the rest of your site.</p>
+
+      <h2 id="python">With the Python tool</h2>
+      <p>The Python tool has styles with the same four names, but its own versions of them, and it has no colour chooser. Pick one with <code>--theme</code>, or start from one of the files below, edit it, and pass it with <code>--css-template</code>:</p>
+      <pre><code>python3 aichatprocess.py --theme dark --write-css overwrite
+python3 aichatprocess.py --css-template my-style.css --write-css overwrite</code></pre>
+      <div class="download-grid">
+        <a class="btn btn-primary" href="css/ai-chat-styles.zip" download>Download all CSS files</a>
+        <a class="btn btn-ghost" href="css/aichat.css" download>Default</a>
+        <a class="btn btn-ghost" href="css/aichat-minimal.css" download>Minimal</a>
+        <a class="btn btn-ghost" href="css/aichat-dark.css" download>Dark</a>
+        <a class="btn btn-ghost" href="css/aichat-warm.css" download>Warm</a>
+        <a class="btn btn-ghost" href="css/aichat-word.css" download>Word default</a>
+        <a class="btn btn-ghost" href="css/aichat-word-plain.css" download>Word plain</a>
+        <a class="btn btn-ghost" href="css/aichat-word-compact.css" download>Word compact</a>
       </div>
-
-      <div class="actions">
-        <a class="btn btn-primary" href="instructions.html">Back to instructions</a>
-        <a class="btn btn-ghost" href="reference.html">CSS reference</a>
-      </div>
-
-      <section class="card">
-        <h2>CSS files for site integration</h2>
-        <p>If you want to paste generated chat HTML into an existing website, use the online converter with <strong>Separate file</strong> CSS and link one of these CSS files from your page. The chat styles are scoped under <code>.ai-chat-page</code>, so they are designed to style the chat without changing the rest of your site.</p>
-
-        <p>Example:</p>
-        <pre><code>&lt;link rel="stylesheet" href="css/aichat.css"&gt;</code></pre>
-
-        <div class="download-grid">
-          <a class="btn btn-primary" href="css/ai-chat-styles.zip" download>Download all CSS styles</a>
-          <a class="btn btn-ghost" href="css/aichat.css" download>Default</a>
-          <a class="btn btn-ghost" href="css/aichat-minimal.css" download>Minimal</a>
-          <a class="btn btn-ghost" href="css/aichat-dark.css" download>Dark</a>
-          <a class="btn btn-ghost" href="css/aichat-warm.css" download>Warm</a>
-          <a class="btn btn-ghost" href="css/aichat-word.css" download>Word default</a>
-          <a class="btn btn-ghost" href="css/aichat-word-plain.css" download>Word plain</a>
-          <a class="btn btn-ghost" href="css/aichat-word-compact.css" download>Word compact</a>
-        </div>
-
-        <p class="muted">The project repo also includes the same files in the top-level <code>css/</code> folder for developers who want to copy them directly.</p>
-      </section>
-
+      <p>The <a href="reference.html">reference</a> has the full rules.</p>
     </div>
   </main>
 
   <footer class="site-foot">
     <div class="wrap">
-      <span>AI Chat to HTML &mdash; MIT licensed.</span>
-      <span><a href="about.html">About</a> &middot; <a href="markdown-guide.html">Markdown guide</a> &middot; <a href="https://github.com/markbeachill/ai-chat-to-html">GitHub</a></span>
+      <span>AI Chat to HTML, free under the MIT licence.</span>
+      <span><a href="collector.html">Collector</a> &middot; <a href="styling.html">Styles</a> &middot; <a href="word.html">Word</a> &middot; <a href="tool.html">Python tool</a> &middot; <a href="about.html">About</a> &middot; <a href="https://github.com/markbeachill/ai-chat-to-html">GitHub</a></span>
     </div>
   </footer>
 </body>

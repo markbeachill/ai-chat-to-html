@@ -1,7 +1,7 @@
 # Workflow overview
 
 How a chat becomes a styled HTML page, in three steps: copy & paste, edit, and
-convert. Polishing the page and reusing the snippet are optional follow-ups.
+convert. These stages describe the Python tool; the web and desktop apps, at the end, do the same on screen. Polishing the page and reusing the snippet are optional follow-ups.
 
 ## Stage 1 — Capture the chat in Markdown
 
@@ -49,6 +49,6 @@ the site's existing stylesheet. The CSS is scoped under `.ai-chat-page`, so it
 coexists with a page's own styles.
 
 
-## Optional browser-only route
+## The web and desktop apps
 
-The website also provides an Online Converter for quick use. A user can paste the marked transcript into the browser, choose chat-style or Word-friendly HTML, choose inline or separate CSS, preview the result, and copy the generated HTML. This does not change the main Python workflow.
+The [web app](https://markbeachill.github.io/ai-chat-to-html/web-app/) and the desktop app do stages 1 to 3 on screen. They collect or open a chat, let you edit it turn by turn and change its colours, and save a web page or Word file. They are the same app, and read and write the transcript format above.

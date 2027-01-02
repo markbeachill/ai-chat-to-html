@@ -16,6 +16,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="AI Chat to HTML: turn AI chats into HTML pages">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="lib/icon.png">
   <link rel="stylesheet" href="site.css">
 </head>
 <body>
@@ -24,13 +25,10 @@
       <a class="brand" href="index.html">AI Chat <span>&rarr;</span> HTML</a>
       <nav class="nav">
         <a href="index.html">Home</a>
-        <a href="instructions.html">Instructions</a>
-        <a href="app.html">App</a>
-        <a href="online-converter.html">Online</a>
-        <a href="tool.html">Python</a>
-        <a href="collector.html">Collector</a>
-        <a href="styling.html">Styles</a>
-        <a href="word.html">Word</a>
+        <a href="web-app/index.html">Web app</a>
+        <a href="app.html">Desktop app</a>
+        <a href="instructions.html" aria-current="true">Guide</a>
+        <a href="download.html">Download</a>
       </nav>
     </div>
   </header>
@@ -39,13 +37,14 @@
     <div class="wrap">
       <p class="eyebrow">Worked example</p>
       <h1>From this text, to this page.</h1>
-      <p class="lead">A short two-question conversation, run through the tool
-        with no special options. Below is the exact input, then the exact page
+      <p class="lead">A short two-question conversation, converted with the
+        <a href="tool.html">Python tool</a> and no special options. The web and desktop
+        apps read the same text and make a page like it. Below is the exact input, then the exact page
         it produced &mdash; shown live in its own styling.</p>
 
       <div class="actions">
         <a class="btn btn-primary" href="example/aichat.html">Open the rendered page in a new tab</a>
-        <a class="btn btn-ghost" href="instructions.html">How it works</a>
+        <a class="btn btn-ghost" href="instructions.html">Read the guide</a>
       </div>
 
       <h2>1. The input transcript</h2>
@@ -125,12 +124,11 @@ The `&lt;head&gt;` holds information about the page, like the title shown in the
       </div>
 
       <h2>Change the look</h2>
-      <p>The same conversation can wear a completely different style by swapping
-        the stylesheet. See the <a href="styling.html">styling page</a> for dark,
-        minimal and warm versions of this exact example.</p>
+      <p>See the <a href="styling.html">styles page</a> for this chat in each style,
+        and in its own colours.</p>
 
       <h2 id="word">A version for Word</h2>
-      <p>Running with <code>--word-output</code> produces a second page built for
+      <p>The web and desktop apps save a Word file for you. With the Python tool, running with <code>--word-output</code> produces a second page built for
         pasting into Microsoft Word &mdash; a clean transcript rather than a chat UI,
         since Word strips the bubbles and alignment anyway. Open it, select all,
         and paste. It comes in three looks (set with <code>--word-style</code>):</p>
@@ -139,15 +137,15 @@ The `&lt;head&gt;` holds information about the page, like the title shown in the
         <a class="btn btn-ghost" href="example/word/word-compact.html">Compact &rarr;</a>
         <a class="btn btn-ghost" href="example/word/word-plain.html">Plain &rarr;</a>
       </div>
-      <p class="demo-cap">Default has coloured labels and separators; compact
+      <p class="demo-cap">Default has coloured labels; compact
         tightens everything to fit more on a page; plain is the most neutral.</p>
     </div>
   </main>
 
   <footer class="site-foot">
     <div class="wrap">
-      <span>AI Chat to HTML &mdash; MIT licensed.</span>
-      <span><a href="about.html">About</a> &middot; <a href="markdown-guide.html">Markdown guide</a> &middot; <a href="https://github.com/markbeachill/ai-chat-to-html">GitHub</a></span>
+      <span>AI Chat to HTML, free under the MIT licence.</span>
+      <span><a href="collector.html">Collector</a> &middot; <a href="styling.html">Styles</a> &middot; <a href="word.html">Word</a> &middot; <a href="tool.html">Python tool</a> &middot; <a href="about.html">About</a> &middot; <a href="https://github.com/markbeachill/ai-chat-to-html">GitHub</a></span>
     </div>
   </footer>
 </body>

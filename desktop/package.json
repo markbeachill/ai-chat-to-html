@@ -1,7 +1,7 @@
 {
   "name": "ai-chat-to-html",
   "productName": "AI Chat to HTML",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Turn AI chats into web pages and Word documents",
   "author": "Mark Beachill",
   "license": "MIT",
@@ -11,14 +11,15 @@
     "sync": "node sync.js",
     "start": "npm run sync && electron .",
     "test": "npm run sync && node test/app.test.js",
+    "test:web": "npm run sync && node test/web.test.js",
     "dist": "npm run sync && electron-builder --publish never",
     "test:packaged": "node test/app.test.js --packaged"
   },
   "dependencies": {
-    "@turbodocx/html-to-docx": "1.25.0",
-    "yauzl": "^3.4.0"
+    "@turbodocx/html-to-docx": "1.25.0"
   },
   "devDependencies": {
+    "@zip.js/zip.js": "2.39.0",
     "electron": "45.8.3",
     "electron-builder": "26.18.0",
     "playwright-core": "1.63.0"
@@ -28,7 +29,7 @@
     "files": [
       "main.js",
       "preload.js",
-      "exports.js",
+      "lib/**/*",
       "renderer/**/*"
     ],
     "win": {

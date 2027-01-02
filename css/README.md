@@ -21,7 +21,7 @@ Use them when you want to paste generated chat HTML into an existing website and
 
 ## How to use
 
-In the online converter, choose **Separate file** for CSS. Copy the generated HTML into your page, then link one of these CSS files from the page head:
+**Copy HTML** in the web and desktop apps already includes the styles and any colours you chose, so a single chat needs none of these files. To share one stylesheet between several chats, delete the `<style>` block from each copied chat and link one of these files from the page head:
 
 ```html
 <link rel="stylesheet" href="css/aichat.css">

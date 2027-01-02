@@ -1,6 +1,6 @@
 const $ = id => document.getElementById(id);
 const settings = { theme: 'default', wordStyle: 'default', view: 'chat', userLabel: '', botLabel: '',
-  outputFolder: '', customCss: '', prompts: [], prompt: '' };
+  outputFolder: '', customCss: '', colours: {}, prompts: [], prompt: '' };
 
 let chat = null;       // { id, title, note, turns: [{ id, role, content }], updated }
 let editing = null;    // id of the turn being edited
@@ -21,7 +21,7 @@ function el(tag, props = {}, ...children) {
 
 function say(message, saved = false) {
   $('status').textContent = message;
-  $('openSaved').hidden = !saved;
+  $('openSaved').hidden = !saved || isWeb; // a web page can't open what it downloaded
 }
 
 function later(name, ms, run) {
@@ -57,13 +57,14 @@ async function showRecent() {
       item.title || 'Untitled chat',
       el('small', { textContent: `${item.turns} turns, ${new Date(item.updated).toLocaleString()}` })),
     el('button', { className: 'link', textContent: 'Delete', ariaLabel: `Delete ${item.title}`, onclick: async () => {
+      if (isWeb && !confirm(`Delete "${item.title}"? This can't be undone.`)) return;
       await window.api.deleteChat(item.id);
       if (chat?.id === item.id) { clearTimeout(timers.save?.id); delete timers.save; chat = null; $('goEdit').disabled = true; }
-      say('Chat moved to the recycle bin.');
+      say(isWeb ? 'Chat deleted.' : 'Chat moved to the recycle bin.');
       showRecent();
     } })
   )));
-  if (!chats.length) $('recent').append(el('p', { className: 'hint', textContent: 'Chats you open are kept here.' }));
+  if (!chats.length && !isWeb) $('recent').append(el('p', { className: 'hint', textContent: 'Chats you open are kept here.' }));
 }
 
 // ---------------------------------------------------------------- chats
@@ -109,40 +110,41 @@ function startChat(turns, name, note) {
 }
 
 // A file is either one transcript or an export holding many chats.
-async function openAny(read) {
+async function openAny(file) {
   say('Opening…');
   try {
-    const file = await read();
-    if (!file) return say('');
-    if (!file.chats) return importText(decode(file.bytes), file.name);
+    if (!/\.(zip|json)$/i.test(file.name)) {
+      return await importText(decode(await file.arrayBuffer()), file.name.replace(/\.[^.]*$/, ''));
+    }
+    const chats = await readExport(file);
     say('');
     await saveNow();
     show('pick');
     $('search').value = '';
-    drawPicks(file.chats);
-    $('search').oninput = () => drawPicks(file.chats);
+    drawPicks(chats);
+    $('search').oninput = () => drawPicks(chats);
     $('search').focus();
   } catch (error) {
-    say(`Could not open that file. ${error.message.replace(/^Error invoking remote method '[^']*': (Error: )?/, '')}`);
+    say(`Could not open that file. ${error.message}`);
   }
 }
 
 function drawPicks(chats) {
   const wanted = $('search').value.trim().toLowerCase();
-  const matches = chats.map((item, index) => ({ ...item, index }))
+  const matches = chats.map(item => ({ item, title: item.title || item.name || 'Untitled chat', date: dateOf(item) }))
     .filter(item => item.title.toLowerCase().includes(wanted));
   const shown = matches.slice(0, 200);
   $('found').textContent = shown.length < matches.length
     ? `Showing the newest ${shown.length} of ${matches.length} chats. Search to narrow them down.`
     : `${matches.length} ${matches.length === 1 ? 'chat' : 'chats'}`;
-  $('picks').replaceChildren(...shown.map(item => el('li', {}, el('button', {
+  $('picks').replaceChildren(...shown.map(({ item, title, date }) => el('li', {}, el('button', {
     className: 'open',
-    onclick: async () => {
-      const turns = await window.api.exportTurns(item.index);
+    onclick: () => {
+      const turns = toTurns(item);
       if (!turns.length) return say('That chat has no text to show.');
-      startChat(turns, item.title, '');
+      startChat(turns, title, '');
     }
-  }, item.title, el('small', { textContent: item.date ? new Date(item.date).toLocaleDateString() : '' })))));
+  }, title, el('small', { textContent: date ? new Date(date).toLocaleDateString() : '' })))));
 }
 
 // UTF-8, Notepad's UTF-16, or failing those the older Windows encoding.
@@ -389,7 +391,7 @@ function drawAll() {
 const labelled = () => chat.turns.map(t => ({ ...t, label: labelFor(t.role) }));
 const fileName = () => (chat.title || 'aichat').replace(/[<>:"/\\|?*\x00-\x1f]/g, ' ').replace(/\s+/g, ' ').trim().replace(/\.+$/, '') || 'aichat';
 // Keep "</style>" in someone's CSS from ending the style block.
-const pageCss = () => `${chatCss(settings.theme)}\n${settings.customCss}`.replace(/<\/(style)/gi, '<\\/$1');
+const pageCss = () => `${chatCss(settings.theme, coloursFor('chat'))}\n${settings.customCss}`.replace(/<\/(style)/gi, '<\\/$1');
 const chatSnippet = () => `<style>\n${pageCss()}\n</style>\n\n${renderChat(labelled())}`;
 
 function page(body, css = '') {
@@ -408,7 +410,39 @@ ${body}
 `;
 }
 
-const wordBody = () => renderWord(labelled(), settings.wordStyle);
+// Only the colours someone has changed are stored, under 'chat-dark', 'word-plain' and so on.
+const styleKey = view => `${view}-${view === 'word' ? settings.wordStyle : settings.theme}`;
+const coloursFor = view => settings.colours[styleKey(view)] || {};
+
+const COLOUR_NAMES = {
+  chat: { user: 'User bubble', userText: 'User text', chatbot: 'Chatbot bubble', chatbotText: 'Chatbot text',
+    label: 'Names', link: 'Links', window: 'Chat background', page: 'Page background', line: 'Borders' },
+  word: { user: 'User name', chatbot: 'Chatbot name', text: 'Text', heading: 'Headings', link: 'Links' }
+};
+
+function setColours(changed) {
+  const colours = { ...settings.colours, [styleKey(settings.view)]: changed };
+  if (!Object.keys(changed).length) delete colours[styleKey(settings.view)];
+  settings.colours = colours;
+  $('resetColours').disabled = !Object.keys(changed).length;
+  // The picker reports every step of a drag.
+  later('colours', 200, () => { window.api.setSettings({ colours }); drawPreview(); });
+}
+
+function drawColours() {
+  const { view } = settings;
+  const start = (view === 'word' ? WORD_COLOURS[settings.wordStyle] : CHAT_COLOURS[settings.theme]);
+  const now = { ...start, ...coloursFor(view) };
+  $('swatches').replaceChildren(...Object.entries(COLOUR_NAMES[view]).map(([key, name]) => el('label', {},
+    el('input', { type: 'color', value: now[key], oninput: event => {
+      const { [key]: _old, ...rest } = coloursFor(view);
+      const { value } = event.target;
+      setColours(value === start[key] ? rest : { ...rest, [key]: value });
+    } }), name)));
+  $('resetColours').disabled = !Object.keys(coloursFor(view)).length;
+}
+
+const wordBody = () => renderWord(labelled(), settings.wordStyle, coloursFor('word'));
 
 function drawPreview() {
   const word = settings.view === 'word';
@@ -459,6 +493,15 @@ function storePrompt(id) {
 
 // ---------------------------------------------------------------- wiring
 
+async function copy(what, done) {
+  try {
+    await window.api.writeClipboard(what);
+    say(done);
+  } catch (error) {
+    say(`Could not copy: ${error.message}`);
+  }
+}
+
 const on = (id, run, type = 'click') => $(id).addEventListener(type, run);
 
 on('goStart', () => show('start'));
@@ -467,8 +510,8 @@ on('goSettings', () => show('settings'));
 on('openSaved', () => window.api.openSaved());
 
 on('copyPrompt', async () => {
-  await window.api.writeClipboard({ text: $('promptEditor').hidden ? currentPrompt().text : $('promptText').value });
-  say('Prompt copied. Paste it at the end of your chat.');
+  await copy({ text: $('promptEditor').hidden ? currentPrompt().text : $('promptText').value },
+    'Prompt copied. Paste it at the end of your chat.');
 });
 on('promptPick', () => { saveSettings({ prompt: $('promptPick').value }); drawPrompts(); }, 'change');
 on('editPrompt', () => {
@@ -484,13 +527,34 @@ on('deletePrompt', () => {
 });
 
 async function paste() {
-  const text = await window.api.readClipboard();
+  let text;
+  try {
+    text = await window.api.readClipboard();
+  } catch { // a browser can refuse, or have no way to ask
+    $('pasteText').value = '';
+    return $('pasteBox').showModal();
+  }
+  bringIn(text);
+}
+
+function bringIn(text) {
   if (text.trim() === currentPrompt().text.trim()) return say('That is still the prompt. Copy the chatbot\'s reply, then paste it here.');
   importText(text);
 }
 on('pasteReply', paste);
 on('pasteAny', paste);
-on('openFile', () => openAny(() => window.api.openFile()));
+on('pasteBox', () => { if ($('pasteBox').returnValue) bringIn($('pasteText').value); }, 'close');
+document.addEventListener('paste', event => {
+  if ($('start').hidden || event.target.closest?.('input, textarea')) return;
+  event.preventDefault();
+  bringIn(event.clipboardData.getData('text/plain'));
+});
+on('openFile', () => $('fileInput').click());
+on('fileInput', () => {
+  const [file] = $('fileInput').files;
+  if (file) openAny(file);
+  $('fileInput').value = ''; // so the same file can be picked again
+}, 'change');
 on('blank', async () => {
   await saveNow();
   openChat({ id: newId(), title: 'Untitled chat', note: '', updated: Date.now(),
@@ -503,7 +567,7 @@ document.addEventListener('drop', event => {
   if (!file) return;
   event.preventDefault();
   if (!/\.(txt|md|markdown|zip|json)$/i.test(file.name)) return say('Drop a .txt or .md transcript, or a ChatGPT or Claude export.');
-  openAny(() => window.api.readDropped(file));
+  openAny(file);
 });
 
 on('title', () => { rememberTyping('title'); chat.title = $('title').value; afterTyping(); }, 'input');
@@ -528,17 +592,26 @@ const docxBody = () => wordBody().replace(/(<pre[^>]*>)([\s\S]*?)(<\/pre>)/g, (_
 on('saveDocx', () => save('docx', page(docxBody())));
 on('saveMd', () => save('md', transcript()));
 on('copyHtml', async () => {
-  await window.api.writeClipboard({ text: chatSnippet() });
-  say('HTML copied, ready to paste into a web page.');
+  await copy({ text: chatSnippet() }, 'HTML copied, ready to paste into a web page.');
 });
 on('copyWord', async () => {
-  await window.api.writeClipboard({ html: wordBody(), text: transcript() });
-  say('Copied. Paste it into Word.');
+  await copy({ html: wordBody(), text: transcript() }, 'Copied. Paste it into Word.');
 });
 
-on('viewChat', () => { saveSettings({ view: 'chat' }); drawPreview(); });
-on('viewWord', () => { saveSettings({ view: 'word' }); drawPreview(); });
-for (const id of ['theme', 'wordStyle']) on(id, () => { saveSettings({ [id]: $(id).value }); drawPreview(); }, 'change');
+const restyle = changes => { saveSettings(changes); drawColours(); drawPreview(); };
+on('viewChat', () => restyle({ view: 'chat' }));
+on('viewWord', () => restyle({ view: 'word' }));
+for (const id of ['theme', 'wordStyle']) on(id, () => restyle({ [id]: $(id).value }), 'change');
+on('showColours', () => {
+  $('colours').hidden = !$('colours').hidden;
+  $('showColours').setAttribute('aria-expanded', String(!$('colours').hidden));
+});
+on('resetColours', () => { setColours({}); drawColours(); });
+on('swapPane', () => {
+  const preview = $('edit').classList.toggle('previewing');
+  $('swapPane').textContent = preview ? 'Show turns' : 'Show preview';
+  $('swapPane').setAttribute('aria-pressed', String(preview));
+});
 for (const id of ['userLabel', 'botLabel', 'customCss']) on(id, () => saveSettings({ [id]: $(id).value }), 'input');
 on('pickFolder', async () => {
   const outputFolder = await window.api.chooseFolder();
@@ -563,11 +636,17 @@ document.addEventListener('keydown', event => {
 });
 
 window.addEventListener('beforeunload', () => { saveNow(); });
+// Phones often close a page without the event above.
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
 
 (async () => {
   Object.assign(settings, await window.api.getSettings());
   for (const id of ['theme', 'wordStyle', 'userLabel', 'botLabel', 'customCss']) $(id).value = settings[id];
   $('folder').textContent = settings.outputFolder || 'Documents';
   drawPrompts();
+  drawColours();
+  if (isWeb && !await window.api.canKeep()) {
+    $('keeping').textContent = 'This browser is not letting the page store anything, so chats are lost when you close it. Save a transcript of any you want to keep.';
+  }
   show('start');
 })();

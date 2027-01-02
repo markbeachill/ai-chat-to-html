@@ -1,8 +1,8 @@
 # Online Markdown Regression Test
 
-Use this file to test the browser-based online converter.
+Use this file to test the web or desktop app.
 
-It is deliberately broad: it includes the Markdown features most likely to break in the lightweight JavaScript parser.
+It is deliberately broad: it includes the Markdown features most likely to break in a Markdown parser.
 
 Expected support:
 - user/chatbot turn markers
@@ -19,9 +19,9 @@ Expected support:
 - local/non-portable image placeholders
 
 Expected limitation:
-- maths markup is included as plain text only. The online converter does not currently render LaTeX/MathJax.
+- maths markup is included as plain text only. The apps do not render LaTeX/MathJax.
 
-Paste everything below into the online converter.
+Paste everything below into the app.
 
 ---
 

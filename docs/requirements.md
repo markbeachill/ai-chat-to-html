@@ -30,14 +30,14 @@ Text before the first role line is ignored (with a warning).
 ## Conversion rules
 
 - Turn bodies are converted with [markdown-it-py](https://pypi.org/project/markdown-it-py/),
-  the Python port of the library the online converter uses.
+  the Python port of the library the web and desktop apps use.
 - Raw HTML in a turn is shown as text, never interpreted as page markup.
 - Fenced code blocks are rendered as **visible, escaped code** — never
   interpreted as page markup. A transcript containing HTML examples stays safe.
 - The code block's language tag is preserved as a CSS class so a syntax
   highlighter can be added later; none is bundled.
 - **No math/LaTeX handling.** Math written as plain text stays plain text.
-- Images, attachments, native LLM exports, and automatic role detection are out
+- Attachments, native LLM exports (the web and desktop apps open those), and automatic role detection are out
   of scope.
 
 ## CSS behaviour (`--write-css`)

@@ -16,6 +16,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="AI Chat to HTML: turn AI chats into HTML pages">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="lib/icon.png">
   <link rel="stylesheet" href="site.css">
 </head>
 <body>
@@ -24,13 +25,10 @@
       <a class="brand" href="index.html">AI Chat <span>&rarr;</span> HTML</a>
       <nav class="nav">
         <a href="index.html">Home</a>
-        <a href="instructions.html">Instructions</a>
-        <a href="app.html" aria-current="page">App</a>
-        <a href="online-converter.html">Online</a>
-        <a href="tool.html">Python</a>
-        <a href="collector.html">Collector</a>
-        <a href="styling.html">Styles</a>
-        <a href="word.html">Word</a>
+        <a href="web-app/index.html">Web app</a>
+        <a href="app.html" aria-current="page">Desktop app</a>
+        <a href="instructions.html">Guide</a>
+        <a href="download.html">Download</a>
       </nav>
     </div>
   </header>
@@ -38,49 +36,39 @@
   <main>
     <div class="wrap">
       <p class="eyebrow">Desktop app</p>
-      <h1>Collect, edit and save a chat in one place.</h1>
-      <p class="lead">A free app for Windows, Mac and Linux. There is no Python to install and no command line.</p>
+      <h1>The same app, installed on your computer.</h1>
+      <p class="lead">Collect a chat, edit it turn by turn and save it as a web page or Word file, on Windows, Mac or Linux. It&rsquo;s free.</p>
 
       <div class="actions">
-        <a class="btn btn-primary" href="download.html">Download the app</a>
-        <a class="btn btn-ghost" href="online-converter.html">Or convert online</a>
+        <a class="btn btn-primary" href="download.html">Download the desktop app</a>
+        <a class="btn btn-ghost" href="web-app/index.html">Open the web app instead</a>
       </div>
 
-      <img class="shot" src="app/editor.png" width="1280" height="800" alt="The app's editor: each turn of a chat in its own block on the left, and the finished web page on the right.">
+      <img class="shot" src="app/start.png" width="1280" height="800" alt="The start screen, with the three collector steps and buttons to paste text, open a file or start blank.">
 
-      <h2>Get your chat in</h2>
+      <h2>What installing it adds</h2>
       <ul>
-        <li><strong>With the collector.</strong> Copy the collector prompt, send it at the end of your chat, and paste the reply back. You can change the prompt and keep your own versions.</li>
-        <li><strong>From a ChatGPT or Claude export.</strong> Ask either service for your data with its Export data option, then open the .zip it sends you and pick a chat.</li>
-        <li><strong>From anything else.</strong> Paste any text, open a .txt or .md transcript, or start blank. If the text doesn't say who is speaking, click where the speaker changes and press <strong>Split here</strong>.</li>
+        <li><strong>It works offline.</strong> Nothing has to load from the web.</li>
+        <li><strong>It saves where you want.</strong> Choose a folder once and the app goes back to it.</li>
+        <li><strong>Your chats are files on your computer.</strong> Clearing your browser doesn&rsquo;t touch them, and a deleted chat goes to the recycle bin.</li>
+        <li><strong>Word files include more pictures.</strong> Some websites stop a browser from copying theirs.</li>
       </ul>
-
-      <img class="shot" src="app/start.png" width="1280" height="800" loading="lazy" alt="The app's start screen, with the three collector steps and buttons to paste text, open a file or start blank.">
-
-      <h2>Edit it turn by turn</h2>
-      <p>Each turn is its own block. Format the text, switch the speaker, and split, join, move or delete turns, with undo throughout. The preview updates as you type, and the app points out likely problems such as a missing turn.</p>
-
-      <h2>Save it your way</h2>
-      <p>Save a web page or a Word file, or copy straight into Word. Your theme, Word style, speaker names, save folder, own CSS, prompts and recent chats are remembered.</p>
-
-      <div class="note">
-        <p><strong>Your chats stay on your computer.</strong> The app has no account and does not upload your chats. Pictures that a chat links to on the web are loaded from there when you view it.</p>
-      </div>
+      <p>Everything else is the same as the <a href="web-app/index.html">web app</a>. The <a href="instructions.html">guide</a> covers both.</p>
 
       <h2 id="first-time">Opening it the first time</h2>
-      <p>The app isn't signed with a paid certificate, so your computer will warn you once.</p>
+      <p>The app isn&rsquo;t signed with a paid certificate, so your computer will warn you once.</p>
       <ul>
         <li><strong>Windows:</strong> choose <em>More info</em>, then <em>Run anyway</em>.</li>
         <li><strong>Mac:</strong> try to open it, then go to System Settings, Privacy &amp; Security, and choose <em>Open Anyway</em>.</li>
-        <li><strong>Linux:</strong> in the file's properties, allow it to run as a program.</li>
+        <li><strong>Linux:</strong> in the file&rsquo;s properties, allow it to run as a program.</li>
       </ul>
     </div>
   </main>
 
   <footer class="site-foot">
     <div class="wrap">
-      <span>AI Chat to HTML &mdash; MIT licensed.</span>
-      <span><a href="about.html">About</a> &middot; <a href="markdown-guide.html">Markdown guide</a> &middot; <a href="https://github.com/markbeachill/ai-chat-to-html">GitHub</a></span>
+      <span>AI Chat to HTML, free under the MIT licence.</span>
+      <span><a href="collector.html">Collector</a> &middot; <a href="styling.html">Styles</a> &middot; <a href="word.html">Word</a> &middot; <a href="tool.html">Python tool</a> &middot; <a href="about.html">About</a> &middot; <a href="https://github.com/markbeachill/ai-chat-to-html">GitHub</a></span>
     </div>
   </footer>
 </body>

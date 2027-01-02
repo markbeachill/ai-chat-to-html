@@ -1,4 +1,4 @@
-// The converter shared by the online page and the desktop app. Needs markdown-it loaded first.
+// The converter shared by the web app and the desktop app. Needs markdown-it loaded first.
 
 // Keep these rules in step with parse_transcript in aichatprocess.py.
 const ROLE_LINE = /^\s*(?:#{1,6}\s*[*_]*\s*\[\s*(USER|CHATBOT)\s*\].*|[>*_\s]*\[\s*(USER|CHATBOT)\s*\][*_:\s]*)$/i;
@@ -133,7 +133,7 @@ const CHAT_MARKDOWN = createMarkdownRenderer();
 
 function markdownToHtml(markdown) {
   if (!CHAT_MARKDOWN) {
-    return '<p>[Markdown parser unavailable. Check the markdown-it dependency or use the local Python route.]</p>';
+    return '<p>[Markdown parser unavailable. Check the markdown-it dependency or use the Python tool.]</p>';
   }
 
   return CHAT_MARKDOWN.render(markdown).trim();
@@ -152,51 +152,45 @@ function indentHtml(html, pad) {
   }).join('\n');
 }
 
-function wordStyles(styleName) {
-  const common = {
+// The colours each style starts with. Any of them can be replaced by passing
+// { key: '#rrggbb' } as the last argument of the functions below.
+const CHAT_COLOURS = {
+  default: { page: '#f6f7fb', window: '#ffffff', user: '#e7f0ff', userText: '#172033', chatbot: '#f4f6f9', chatbotText: '#172033', label: '#5f6b7a', line: '#d8dde7', link: '#1d4ed8' },
+  dark: { page: '#111827', window: '#172033', user: '#1d4ed8', userText: '#f9fafb', chatbot: '#273244', chatbotText: '#f9fafb', label: '#cbd5e1', line: '#374151', link: '#79c0ff' },
+  minimal: { page: '#ffffff', window: '#ffffff', user: '#ffffff', userText: '#111827', chatbot: '#ffffff', chatbotText: '#111827', label: '#6b7280', line: '#e5e7eb', link: '#1d4ed8' },
+  warm: { page: '#fbf7f2', window: '#fffaf5', user: '#fdebd3', userText: '#2b2118', chatbot: '#fff4e8', chatbotText: '#2b2118', label: '#7a624e', line: '#ead8c8', link: '#9a3f12' }
+};
+
+const WORD_COLOURS = {
+  default: { user: '#1a4f8b', chatbot: '#444444', heading: '#1a1a1a', text: '#1a1a1a', link: '#0563c1' },
+  compact: { user: '#1a4f8b', chatbot: '#444444', heading: '#1a1a1a', text: '#1a1a1a', link: '#0563c1' },
+  plain: { user: '#000000', chatbot: '#000000', heading: '#000000', text: '#000000', link: '#0563c1' }
+};
+
+function wordStyles(styleName, colours) {
+  const c = { ...(WORD_COLOURS[styleName] || WORD_COLOURS.default), ...colours };
+  const look = {
+    compact: { turn: '9px', gap: '2px', size: '10pt', line: '1.35', p: '5px', labels: 'Arial,sans-serif' },
+    plain: { turn: '14px', gap: '4px', size: '11pt', line: '1.5', p: '8px', labels: 'Calibri,Arial,sans-serif' }
+  }[styleName] || { turn: '18px', gap: '6px', size: '11pt', line: '1.5', p: '8px', labels: 'Arial,sans-serif' };
+  const role = colour => `margin:0 0 ${look.gap} 0; font-family:${look.labels}; font-size:${look.size}; font-weight:bold; color:${colour};`;
+
+  return {
     transcript: 'max-width:680px; font-family:Calibri,Arial,sans-serif;',
     ul: 'margin:0 0 8px 0; padding-left:22px;',
     ol: 'margin:0 0 8px 0; padding-left:22px;',
-    li: 'margin:0 0 3px 0;'
-  };
-
-  if (styleName === 'compact') {
-    return {
-      ...common,
-      turn: 'margin:0 0 9px 0; padding:0;',
-      roleUser: 'margin:0 0 2px 0; font-family:Arial,sans-serif; font-size:10pt; font-weight:bold; color:#1a4f8b;',
-      roleChatbot: 'margin:0 0 2px 0; font-family:Arial,sans-serif; font-size:10pt; font-weight:bold; color:#444444;',
-      body: 'margin:0; font-family:Calibri,Arial,sans-serif; font-size:10pt; color:#1a1a1a; line-height:1.35;',
-      p: 'margin:0 0 5px 0;',
-      heading: 'margin:0 0 5px 0; font-family:Calibri,Arial,sans-serif; font-weight:bold; color:#1a1a1a;'
-    };
-  }
-
-  if (styleName === 'plain') {
-    return {
-      ...common,
-      turn: 'margin:0 0 14px 0; padding:0;',
-      roleUser: 'margin:0 0 4px 0; font-family:Calibri,Arial,sans-serif; font-size:11pt; font-weight:bold; color:#000000;',
-      roleChatbot: 'margin:0 0 4px 0; font-family:Calibri,Arial,sans-serif; font-size:11pt; font-weight:bold; color:#000000;',
-      body: 'margin:0; font-family:Calibri,Arial,sans-serif; font-size:11pt; color:#000000; line-height:1.5;',
-      p: 'margin:0 0 8px 0;',
-      heading: 'margin:0 0 8px 0; font-family:Calibri,Arial,sans-serif; font-weight:bold; color:#000000;'
-    };
-  }
-
-  return {
-    ...common,
-    turn: 'margin:0 0 18px 0; padding:0;',
-    roleUser: 'margin:0 0 6px 0; font-family:Arial,sans-serif; font-size:11pt; font-weight:bold; color:#1a4f8b;',
-    roleChatbot: 'margin:0 0 6px 0; font-family:Arial,sans-serif; font-size:11pt; font-weight:bold; color:#444444;',
-    body: 'margin:0; font-family:Calibri,Arial,sans-serif; font-size:11pt; color:#1a1a1a; line-height:1.5;',
-    p: 'margin:0 0 8px 0;',
-    heading: 'margin:0 0 8px 0; font-family:Calibri,Arial,sans-serif; font-weight:bold; color:#1a1a1a;'
+    li: 'margin:0 0 3px 0;',
+    turn: `margin:0 0 ${look.turn} 0; padding:0;`,
+    roleUser: role(c.user),
+    roleChatbot: role(c.chatbot),
+    body: `margin:0; font-family:Calibri,Arial,sans-serif; font-size:${look.size}; color:${c.text}; line-height:${look.line};`,
+    p: `margin:0 0 ${look.p} 0;`,
+    heading: `margin:0 0 ${look.p} 0; font-family:Calibri,Arial,sans-serif; font-weight:bold; color:${c.heading};`,
+    link: `color:${c.link}; text-decoration:underline;`
   };
 }
 
-function markdownToWordHtml(markdown, styleName) {
-  const s = wordStyles(styleName);
+function markdownToWordHtml(markdown, s) {
   const html = markdownToHtml(markdown);
 
   return html
@@ -210,23 +204,22 @@ function markdownToWordHtml(markdown, styleName) {
     .replace(/<h[1-6]>/g, `<p style="${s.heading}">`)
     .replace(/<\/h[1-6]>/g, '</p>')
     .replace(/<code(?:\s+[^>]*)?>/g, '<code style="font-family:Consolas,monospace; font-size:10pt;">')
-    .replace(/<a(?:\s+[^>]*)?>/g, match => match.replace('<a', '<a style="color:#0563c1; text-decoration:underline;"'))
+    .replace(/<a(?:\s+[^>]*)?>/g, match => match.replace('<a', `<a style="${s.link}"`))
     .replace(/<img(?:\s+[^>]*)?>/g, match => match.replace('<img', '<img style="max-width:100%; height:auto;"'));
 }
 
-function chatCss(theme) {
-  const themes = {
-    default: { page: '#f6f7fb', window: '#ffffff', line: '#d8dde7', strongLine: '#9aa3b2', user: '#e7f0ff', chatbot: '#f4f6f9', text: '#172033', muted: '#5f6b7a', quoteBg: 'rgba(0, 0, 0, 0.04)' },
-    dark: { page: '#111827', window: '#172033', line: '#374151', strongLine: '#667085', user: '#1d4ed8', chatbot: '#273244', text: '#f9fafb', muted: '#cbd5e1', quoteBg: 'rgba(255, 255, 255, 0.06)' },
-    minimal: { page: '#ffffff', window: '#ffffff', line: '#e5e7eb', strongLine: '#9aa3b2', user: '#ffffff', chatbot: '#ffffff', text: '#111827', muted: '#6b7280', quoteBg: 'rgba(0, 0, 0, 0.035)' },
-    warm: { page: '#fbf7f2', window: '#fffaf5', line: '#ead8c8', strongLine: '#aa8f78', user: '#fdebd3', chatbot: '#fff4e8', text: '#2b2118', muted: '#7a624e', quoteBg: 'rgba(120, 90, 50, 0.08)' }
+function chatCss(theme, colours) {
+  const t = {
+    ...(CHAT_COLOURS[theme] || CHAT_COLOURS.default),
+    strongLine: { dark: '#667085', warm: '#aa8f78' }[theme] || '#9aa3b2',
+    quoteBg: { dark: 'rgba(255, 255, 255, 0.06)', minimal: 'rgba(0, 0, 0, 0.035)', warm: 'rgba(120, 90, 50, 0.08)' }[theme] || 'rgba(0, 0, 0, 0.04)',
+    ...colours
   };
-  const t = themes[theme] || themes.default;
 
   return `.ai-chat-page {
   width: 100%;
   background: ${t.page};
-  color: ${t.text};
+  color: ${t.chatbotText};
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   line-height: 1.55;
 }
@@ -251,11 +244,13 @@ function chatCss(theme) {
 
 .ai-chat-page .ai-chat-log {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
 }
 
 .ai-chat-page .ai-chat-turn {
   display: grid;
+  grid-template-columns: minmax(0, auto);
   gap: 0.35rem;
   max-width: 85%;
 }
@@ -271,7 +266,7 @@ function chatCss(theme) {
 }
 
 .ai-chat-page .ai-chat-role {
-  color: ${t.muted};
+  color: ${t.label};
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -290,6 +285,7 @@ function chatCss(theme) {
 .ai-chat-page .ai-chat-turn--user .ai-chat-bubble,
 .ai-chat-page .ai-chat-user .ai-chat-bubble {
   background: ${t.user};
+  color: ${t.userText};
 }
 
 .ai-chat-page .ai-chat-turn--chatbot .ai-chat-bubble,
@@ -391,7 +387,7 @@ function chatCss(theme) {
 
 .ai-chat-page .ai-chat-turn--chatbot .ai-chat-bubble a,
 .ai-chat-page .ai-chat-chatbot .ai-chat-bubble a {
-  color: ${theme === 'dark' ? '#79c0ff' : t.user === '#ffffff' ? '#1d4ed8' : t.user};
+  color: ${t.link};
 }
 
 .ai-chat-page .ai-chat-bubble code {
@@ -492,8 +488,8 @@ ${parts.join('\n\n')}
 </div>`;
 }
 
-function renderWord(turns, styleName) {
-  const s = wordStyles(styleName);
+function renderWord(turns, styleName, colours) {
+  const s = wordStyles(styleName, colours);
   const parts = turns.map(turn => {
     const label = escapeHtml(turn.label || (turn.role === 'user' ? 'User' : 'Chatbot'));
     const cls = turn.role === 'user' ? 'wt--user' : 'wt--chatbot';
@@ -501,7 +497,7 @@ function renderWord(turns, styleName) {
     return `  <div class="wt ${cls}" style="${s.turn}">
     <p class="wt-role" style="${roleStyle}">${label}</p>
     <div class="wt-body" style="${s.body}">
-${indentHtml(markdownToWordHtml(turn.content, styleName), '      ')}
+${indentHtml(markdownToWordHtml(turn.content, s), '      ')}
     </div>
   </div>`;
   });

@@ -1,7 +1,6 @@
 const { app, BrowserWindow, ClipboardItem, Menu, clipboard, dialog, ipcMain, shell } = require('electron');
 const fs = require('fs');
 const path = require('path');
-const { readExport, toTurns, dateOf } = require('./exports');
 
 // Lets tests use a throwaway profile.
 if (process.env.AICHAT_DATA) app.setPath('userData', process.env.AICHAT_DATA);
@@ -10,7 +9,6 @@ const settingsFile = () => path.join(app.getPath('userData'), 'settings.json');
 const chatsDir = () => path.join(app.getPath('userData'), 'chats');
 let win;
 let lastSaved = null;
-let exported = []; // chats in the export file that is open
 
 function readJson(file, fallback) {
   try {
@@ -42,14 +40,6 @@ function listChats() {
     .sort((a, b) => b.updated - a.updated);
 }
 
-async function readAny(file) {
-  if (!/\.(zip|json)$/i.test(file)) {
-    return { name: path.parse(file).name, bytes: fs.readFileSync(file) };
-  }
-  exported = await readExport(file);
-  return { chats: exported.map(chat => ({ title: chat.title || chat.name || 'Untitled chat', date: dateOf(chat) })) };
-}
-
 async function askWhereToSave(name, filters) {
   const folder = readJson(settingsFile(), {}).outputFolder;
   const base = folder && fs.existsSync(folder) ? folder : app.getPath('documents');
@@ -71,15 +61,6 @@ const handlers = {
   'clip:write': ({ text, html }) => clipboard.write([
     new ClipboardItem({ 'text/plain': text, ...(html && { 'text/html': html }) })
   ]),
-  'file:open': async () => {
-    const { canceled, filePaths } = await dialog.showOpenDialog(win, {
-      filters: [{ name: 'Transcripts and chat exports', extensions: ['txt', 'md', 'markdown', 'zip', 'json'] }],
-      properties: ['openFile']
-    });
-    return canceled ? null : readAny(filePaths[0]);
-  },
-  'file:read': file => readAny(file),
-  'export:turns': index => toTurns(exported[index]),
   'file:save': async ({ name, kind, content }) => {
     const filters = {
       html: [{ name: 'Web page', extensions: ['html'] }],

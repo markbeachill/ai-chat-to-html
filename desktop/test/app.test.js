@@ -6,6 +6,7 @@ const os = require('os');
 const path = require('path');
 const JSZip = require('jszip');
 const { _electron } = require('playwright-core');
+const { exportZip } = require('./fixtures');
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aichat-'));
 const shots = process.env.SHOTS;
@@ -15,28 +16,6 @@ const packaged = process.argv.includes('--packaged') && path.join(root, 'dist', 
   darwin: `mac${process.arch === 'arm64' ? '-arm64' : ''}/AI Chat to HTML.app/Contents/MacOS/AI Chat to HTML`,
   linux: 'linux-unpacked/ai-chat-to-html'
 }[process.platform]);
-
-const node = (id, parent, role, content, more = {}) =>
-  [id, { id, parent, children: [], message: role && { author: { role }, content, recipient: 'all', metadata: {}, ...more } }];
-const text = (...parts) => ({ content_type: 'text', parts });
-const gpt = [{
-  title: 'Gravity', update_time: 1760000000, current_node: 'f',
-  mapping: Object.fromEntries([
-    node('r', null), node('s', 'r', 'system', text('hidden')),
-    node('old', 's', 'user', text('first wording')), node('a', 's', 'user', text('second wording')),
-    node('b', 'a', 'assistant', { content_type: 'thoughts', thoughts: [] }),
-    node('c', 'b', 'assistant', { content_type: 'code', text: 'search()' }, { recipient: 'web' }),
-    node('d', 'c', 'assistant', text('It falls.\uE200cite\uE202turn0\uE201')),
-    node('e', 'd', 'user', { content_type: 'multimodal_text', parts: [{ content_type: 'image_asset_pointer' }, 'And this?'] }),
-    node('f', 'e', 'assistant', text('An apple.'))
-  ])
-}];
-const claude = [{
-  name: 'Poem', updated_at: '2026-01-02T00:00:00Z', chat_messages: [
-    { sender: 'human', text: 'Write one', content: [{ type: 'text', text: 'Write one' }], files: [{ file_name: 'a.pdf' }] },
-    { sender: 'assistant', text: 'x', content: [{ type: 'thinking', thinking: 'hmm' }, { type: 'text', text: 'Roses' }] }
-  ]
-}];
 
 (async () => {
   const launch = () => _electron.launch({
@@ -55,9 +34,7 @@ const claude = [{
   const saveAs = name => app.evaluate(({ dialog }, filePath) => {
     dialog.showSaveDialog = async () => ({ canceled: false, filePath });
   }, path.join(tmp, name));
-  const open = name => app.evaluate(({ dialog }, file) => {
-    dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [file] });
-  }, path.join(tmp, name));
+  const open = name => page.setInputFiles('#fileInput', path.join(tmp, name));
   const turns = () => page.evaluate(() => (chat ? chat.turns.map(t => [t.role, t.content]) : []));
   // Opening a chat takes a moment, so wait for its turns rather than reading them at once.
   const opened = async expected => {
@@ -123,13 +100,16 @@ const claude = [{
   await shot('settings');
   await click('Edit chat');
   await page.selectOption('#theme', 'dark');
+  await click('Colours');
+  await page.getByLabel('User bubble').fill('#123456');
+  await shot('colours');
   await page.fill('#title', 'My: chat?');
 
   await saveAs('o.html');
   await click('Save web page');
   await page.getByText('o.html').waitFor();
   const html = fs.readFileSync(path.join(tmp, 'o.html'), 'utf8');
-  for (const part of ['Mark &lt;3', '.mine { color: red }', '#111827', 'def f():\n    return 1\n', '&lt;b&gt;x']) {
+  for (const part of ['Mark &lt;3', '.mine { color: red }', '#111827', 'background: #123456', 'def f():\n    return 1\n', '&lt;b&gt;x']) {
     assert(html.includes(part), part);
   }
   await saveAs('o.docx');
@@ -151,6 +131,7 @@ const claude = [{
   page.setDefaultTimeout(15000);
   await ready();
   assert.equal(await page.inputValue('#theme'), 'dark');
+  assert.equal(await page.inputValue('#swatches input >> nth=0'), '#123456');
   assert.equal(await page.locator('#promptPick option:checked').textContent(), 'Short');
   await page.getByRole('button', { name: /^My: chat\?/ }).click();
   await opened(before);
@@ -165,21 +146,15 @@ const claude = [{
   await click('Paste any text');
   await opened([['user', 'hi'], ['chatbot', 'hello']]);
   fs.writeFileSync(path.join(tmp, 'café.txt'), Buffer.from('\uFEFF[USER]\ncafé', 'utf16le'));
-  await open('café.txt');
   await click('Start');
-  await click('Open a file');
+  await open('café.txt');
   await opened([['user', 'café']]);
 
   // Exports, zipped as they arrive.
-  const zip = new JSZip();
-  zip.file('user.json', '{}');
-  zip.file('conversations-000.json', JSON.stringify(gpt));
-  zip.file('conversations-001.json', JSON.stringify(claude));
-  fs.writeFileSync(path.join(tmp, 'export.zip'), await zip.generateAsync({ type: 'nodebuffer' }));
+  fs.writeFileSync(path.join(tmp, 'export.zip'), await exportZip());
   const pick = async (title, expected) => {
     await click('Start');
     await open('export.zip');
-    await click('Open a file');
     await page.getByText('2 chats').waitFor();
     await shot('pick');
     await page.fill('#search', title.slice(0, 3));
@@ -193,7 +168,6 @@ const claude = [{
   fs.writeFileSync(path.join(tmp, 'bad.json'), '{}');
   await click('Start');
   await open('bad.json');
-  await click('Open a file');
   await page.getByText('No ChatGPT or Claude chats were found').waitFor();
 
   await app.close();

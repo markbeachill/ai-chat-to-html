@@ -2,12 +2,24 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: http:">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http:; connect-src 'self' https:">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AI Chat to HTML</title>
+  <meta name="description" content="Collect an AI chat, edit it turn by turn and save it as a web page or Word file, in your browser. Your chats stay on your device.">
+  <link rel="canonical" href="https://markbeachill.github.io/ai-chat-to-html/web-app/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AI Chat to HTML">
+  <meta property="og:url" content="https://markbeachill.github.io/ai-chat-to-html/web-app/">
+  <meta property="og:title" content="AI Chat to HTML web app">
+  <meta property="og:description" content="Collect an AI chat, edit it turn by turn and save it as a web page or Word file, in your browser. Your chats stay on your device.">
+  <meta property="og:image" content="https://markbeachill.github.io/ai-chat-to-html/share-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../lib/icon.png">
   <link rel="stylesheet" href="app.css">
 </head>
 <body>
   <nav class="bar">
+    <a class="brand web-only" href="../index.html" title="Back to the website">AI Chat <span>&rarr;</span> HTML</a>
     <button id="goStart" class="tab">Start</button>
     <button id="goEdit" class="tab">Edit chat</button>
     <button id="goSettings" class="tab">Settings</button>
@@ -60,6 +72,7 @@
       <p class="hint">Opens .txt and .md transcripts, and the .zip you get from Export data in ChatGPT or Claude. You can also drop a file in this window.</p>
       <h2 class="later">Recent chats</h2>
       <ul id="recent" class="list"></ul>
+      <p id="keeping" class="hint web-only">Chats are kept in this browser, on this device, and are not uploaded. Clearing your browsing data deletes them, so save a transcript of any you want to keep.</p>
     </section>
   </main>
 
@@ -75,12 +88,15 @@
       <input id="title" aria-label="Chat title" maxlength="200">
       <button id="undo" title="Undo (Ctrl+Z)">Undo</button>
       <button id="redo" title="Redo (Ctrl+Y)">Redo</button>
+      <button id="swapPane" class="narrow-only" aria-pressed="false">Show preview</button>
       <span class="gap"></span>
+      <div class="saves">
       <button id="saveMd">Save transcript</button>
       <button id="copyHtml">Copy HTML</button>
       <button id="saveDocx">Save Word file</button>
       <button id="copyWord">Copy for Word</button>
       <button id="saveHtml" class="primary">Save web page</button>
+      </div>
     </header>
     <div class="panes">
       <section class="turns-pane" aria-label="Turns">
@@ -101,6 +117,14 @@
             <option value="default">Default</option><option value="compact">Compact</option>
             <option value="plain">Plain</option>
           </select>
+          <button id="showColours" aria-expanded="false" aria-controls="colours">Colours</button>
+        </div>
+        <div id="colours" hidden>
+          <div id="swatches"></div>
+          <div class="row">
+            <button id="resetColours">Reset colours</button>
+            <span class="hint">Your colours are remembered for this style.</span>
+          </div>
         </div>
         <iframe id="preview" sandbox="" title="Preview"></iframe>
       </section>
@@ -113,20 +137,35 @@
     <div class="form">
       <label>Your name in the chat <input id="userLabel" maxlength="60" placeholder="User"></label>
       <label>Chatbot's name in the chat <input id="botLabel" maxlength="60" placeholder="Chatbot"></label>
-      <div>
+      <div class="desktop-only">
         <span class="label">Folder to save in</span>
         <div class="row"><span id="folder"></span><button id="pickFolder">Choose folder</button></div>
       </div>
       <label>Your own CSS for web pages
         <textarea id="customCss" rows="8" spellcheck="false" placeholder=".ai-chat-page .ai-chat-bubble { font-size: 18px; }"></textarea>
       </label>
-      <p class="hint">Added after the theme, so your rules win. The web page and Word styles you pick beside the preview are remembered too.</p>
+      <p class="hint">Added after the theme, so your rules win. The styles and colours you pick beside the preview are remembered too.</p>
     </div>
   </main>
 
-  <script src="lib/markdown-it.js"></script>
-  <script src="lib/converter.js"></script>
-  <script src="lib/prompt.js"></script>
+  <dialog id="pasteBox">
+    <form method="dialog">
+      <label for="pasteText">Paste the text here</label>
+      <textarea id="pasteText" rows="10" spellcheck="false"></textarea>
+      <div class="row">
+        <button value="use" class="primary">Use this text</button>
+        <button value="">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+  <input id="fileInput" type="file" accept=".txt,.md,.markdown,.zip,.json" hidden>
+
+  <script src="../lib/markdown-it-14.1.0.min.js"></script>
+  <script src="../lib/converter.js"></script>
+  <script src="../lib/prompt.js"></script>
+  <script src="../lib/zip.js"></script>
+  <script src="exports.js"></script>
+  <script src="web.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

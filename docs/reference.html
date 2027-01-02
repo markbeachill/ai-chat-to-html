@@ -3,19 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Reference &mdash; AI Chat to HTML</title>
+  <title>Python tool reference &mdash; AI Chat to HTML</title>
   <meta name="description" content="The full AI Chat to HTML reference: command-line options, the transcript format, how the CSS is written and what the tool does not handle.">
   <link rel="canonical" href="https://markbeachill.github.io/ai-chat-to-html/reference.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="AI Chat to HTML">
   <meta property="og:url" content="https://markbeachill.github.io/ai-chat-to-html/reference.html">
-  <meta property="og:title" content="Reference &mdash; AI Chat to HTML">
+  <meta property="og:title" content="Python tool reference &mdash; AI Chat to HTML">
   <meta property="og:description" content="The full AI Chat to HTML reference: command-line options, the transcript format, how the CSS is written and what the tool does not handle.">
   <meta property="og:image" content="https://markbeachill.github.io/ai-chat-to-html/share-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="AI Chat to HTML: turn AI chats into HTML pages">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="lib/icon.png">
   <link rel="stylesheet" href="site.css">
 </head>
 <body>
@@ -24,13 +25,10 @@
       <a class="brand" href="index.html">AI Chat <span>&rarr;</span> HTML</a>
       <nav class="nav">
         <a href="index.html">Home</a>
-        <a href="instructions.html">Instructions</a>
-        <a href="app.html">App</a>
-        <a href="online-converter.html">Online</a>
-        <a href="tool.html">Python</a>
-        <a href="collector.html">Collector</a>
-        <a href="styling.html">Styles</a>
-        <a href="word.html">Word</a>
+        <a href="web-app/index.html">Web app</a>
+        <a href="app.html">Desktop app</a>
+        <a href="instructions.html" aria-current="true">Guide</a>
+        <a href="download.html">Download</a>
       </nav>
     </div>
   </header>
@@ -38,14 +36,11 @@
   <main>
     <div class="wrap">
       <p class="eyebrow">For developers</p>
-      <h1>Reference</h1>
-      <p class="lead">The full specification: command-line options, the
-        transcript format, how the CSS is written, and what the tool does and
-        doesn't handle. If you just want to make a page, the
-        <a href="instructions.html">instructions</a> are friendlier.</p>
-
-      <h2>Online converter</h2>
-      <p>The <a href="online-converter.html">Online Converter</a> is the browser-only route. The <a href="tool.html">Tool page</a> gives the Python reference. It accepts pasted marked transcripts, offers chat-style or Word-friendly HTML, and lets the user choose inline CSS or separate CSS. It does not change the Python processor behaviour.</p>
+      <h1>Python tool reference</h1>
+      <p class="lead">The full specification of the <a href="tool.html">Python tool</a>: its options, the
+        transcript format, how the CSS is written, and what it does and doesn't
+        handle. For the web and desktop apps, see the
+        <a href="instructions.html">guide</a>.</p>
 
       <h2>Collector prompt</h2>
       <p>The <a href="collector.html">Conversation Collector Prompt</a> is an optional helper for creating a draft transcript. It is not part of the processor and does not change the accepted input format. The processor still expects marked turns using <code>[USER]</code> and <code>[CHATBOT]</code>.</p>
@@ -96,7 +91,7 @@
       <h2>Conversion</h2>
       <p>Turn bodies are converted with
         <a href="https://pypi.org/project/markdown-it-py/">markdown-it-py</a>, the
-        Python port of the library the online converter uses. Raw HTML in a turn
+        Python port of the library the web and desktop apps use. Raw HTML in a turn
         is shown as text, never interpreted as page markup.</p>
       <ul>
         <li>Fenced code blocks render as <strong>visible, escaped code</strong> &mdash;
@@ -110,7 +105,7 @@
           (<code>![](screenshot.png)</code>, data URIs) are replaced with a small
           "[image not included]" placeholder &mdash; the tool never loads local files.</li>
         <li>Attachments, native LLM export formats and automatic role detection
-          are out of scope.</li>
+          are out of scope here. The apps open ChatGPT and Claude exports.</li>
       </ul>
 
       <h2>How the CSS is written</h2>
@@ -140,7 +135,7 @@
         The bundled themes are <code>default</code>, <code>dark</code>,
         <code>minimal</code> and <code>warm</code>.</p>
       <pre><code>python3 aichatprocess.py --theme dark --write-css overwrite</code></pre>
-      <p>See the <a href="styling.html">styling page</a> for live previews of each.</p>
+      <p>The <a href="styling.html#python">styles page</a> has the files to start from.</p>
 
       <h2>Word-friendly output</h2>
       <p>Pass <code>--word-output</code> to also write a second page designed for
@@ -210,31 +205,19 @@ python3 aichatprocess.py --word-output mychat-word.html</code></pre>
 &lt;!-- ******************************************** --&gt;</code></pre>
 
       <h2>Project layout</h2>
-      <pre><code>ai-chat-to-html/
-├── aichatprocess.py       The processor
-├── aichat-template.css    Editable CSS template
-├── requirements.txt       Pins markdown-it-py
-├── docs/                  This website
-│   ├── index.html  instructions.html  example.html
-│   ├── styling.html  reference.html
-│   ├── site.css
-│   ├── workflow.md  requirements.md   (plain-text source docs)
-└── example/
-    ├── aichat.txt  aichat.html  aichat.css
-    └── themes/           Alternate stylesheets + rendered demos</code></pre>
+      <p>The <a href="https://github.com/markbeachill/ai-chat-to-html#repository-layout">README on GitHub</a> lists every part of the project.</p>
 
       <div class="actions">
-        <a class="btn btn-primary" href="https://github.com/markbeachill/ai-chat-to-html">Download the tool</a>
+        <a class="btn btn-primary" href="download.html#python">Download the tool</a>
         <a class="btn btn-ghost" href="https://github.com/markbeachill/ai-chat-to-html">Source on GitHub</a>
       </div>
     </div>
-  <p>The online converter includes chat-style and Word-friendly output, inline or separate CSS, and a chat style choice for chat-style HTML.</p>
 </main>
 
   <footer class="site-foot">
     <div class="wrap">
-      <span>AI Chat to HTML &mdash; MIT licensed.</span>
-      <span><a href="about.html">About</a> &middot; <a href="markdown-guide.html">Markdown guide</a> &middot; <a href="https://github.com/markbeachill/ai-chat-to-html">GitHub</a></span>
+      <span>AI Chat to HTML, free under the MIT licence.</span>
+      <span><a href="collector.html">Collector</a> &middot; <a href="styling.html">Styles</a> &middot; <a href="word.html">Word</a> &middot; <a href="tool.html">Python tool</a> &middot; <a href="about.html">About</a> &middot; <a href="https://github.com/markbeachill/ai-chat-to-html">GitHub</a></span>
     </div>
   </footer>
 </body>

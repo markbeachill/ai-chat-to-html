@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Chat example, own colours</title>
+  <style>body { margin: 0; }
+.ai-chat-page {
+  width: 100%;
+  background: #dcebe3;
+  color: #172033;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.55;
+}
+
+.ai-chat-page,
+.ai-chat-page *,
+.ai-chat-page *::before,
+.ai-chat-page *::after {
+  box-sizing: border-box;
+}
+
+.ai-chat-page .ai-chat-window {
+  width: min(100%, 860px);
+  max-width: 860px;
+  margin-inline: auto;
+  margin-block: 0;
+  padding: 1rem;
+  background: #ffffff;
+  border: 1px solid #b9d3c6;
+  border-radius: 1rem;
+}
+
+.ai-chat-page .ai-chat-log {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.ai-chat-page .ai-chat-turn {
+  display: grid;
+  grid-template-columns: minmax(0, auto);
+  gap: 0.35rem;
+  max-width: 85%;
+}
+
+.ai-chat-page .ai-chat-turn--user,
+.ai-chat-page .ai-chat-user {
+  justify-self: end;
+}
+
+.ai-chat-page .ai-chat-turn--chatbot,
+.ai-chat-page .ai-chat-chatbot {
+  justify-self: start;
+}
+
+.ai-chat-page .ai-chat-role {
+  color: #3f6b58;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.ai-chat-page .ai-chat-bubble {
+  padding: 1rem;
+  border: 1px solid #b9d3c6;
+  border-radius: 0.85rem;
+  overflow-wrap: anywhere;
+  color: inherit;
+}
+
+.ai-chat-page .ai-chat-turn--user .ai-chat-bubble,
+.ai-chat-page .ai-chat-user .ai-chat-bubble {
+  background: #0b6e4f;
+  color: #ffffff;
+}
+
+.ai-chat-page .ai-chat-turn--chatbot .ai-chat-bubble,
+.ai-chat-page .ai-chat-chatbot .ai-chat-bubble {
+  background: #eef6f1;
+}
+
+.ai-chat-page .ai-chat-bubble > :first-child {
+  margin-top: 0;
+}
+
+.ai-chat-page .ai-chat-bubble > :last-child {
+  margin-bottom: 0;
+}
+
+.ai-chat-page .ai-chat-bubble p {
+  margin: 0 0 0.7em;
+  color: inherit;
+}
+
+.ai-chat-page .ai-chat-bubble h1,
+.ai-chat-page .ai-chat-bubble h2,
+.ai-chat-page .ai-chat-bubble h3,
+.ai-chat-page .ai-chat-bubble h4,
+.ai-chat-page .ai-chat-bubble h5,
+.ai-chat-page .ai-chat-bubble h6 {
+  margin: 0.6em 0 0.4em;
+  line-height: 1.3;
+  color: inherit;
+  font-weight: 700;
+}
+
+.ai-chat-page .ai-chat-bubble h1 { font-size: 1.45em; }
+.ai-chat-page .ai-chat-bubble h2 { font-size: 1.3em; }
+.ai-chat-page .ai-chat-bubble h3 { font-size: 1.15em; }
+.ai-chat-page .ai-chat-bubble h4,
+.ai-chat-page .ai-chat-bubble h5,
+.ai-chat-page .ai-chat-bubble h6 { font-size: 1em; }
+
+.ai-chat-page .ai-chat-bubble strong,
+.ai-chat-page .ai-chat-bubble b {
+  color: inherit;
+  font-weight: 700;
+}
+
+.ai-chat-page .ai-chat-bubble em,
+.ai-chat-page .ai-chat-bubble i {
+  color: inherit;
+  font-style: italic;
+}
+
+.ai-chat-page .ai-chat-bubble ul,
+.ai-chat-page .ai-chat-bubble ol {
+  margin: 0 0 0.7em;
+  padding-left: 1.4em;
+  color: inherit;
+}
+
+.ai-chat-page .ai-chat-bubble ul {
+  list-style-type: disc;
+}
+
+.ai-chat-page .ai-chat-bubble ol {
+  list-style-type: decimal;
+}
+
+.ai-chat-page .ai-chat-bubble li {
+  display: list-item;
+  margin: 0.2em 0;
+  padding-left: 0;
+  color: inherit;
+}
+
+.ai-chat-page .ai-chat-bubble li::marker {
+  color: inherit;
+}
+
+.ai-chat-page .ai-chat-bubble blockquote {
+  margin: 0 0 0.7em;
+  padding: 0.65em 0.85em;
+  border-left: 4px solid #9aa3b2;
+  background: rgba(0, 0, 0, 0.04);
+  color: inherit;
+}
+
+.ai-chat-page .ai-chat-bubble blockquote > :first-child {
+  margin-top: 0;
+}
+
+.ai-chat-page .ai-chat-bubble blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+.ai-chat-page .ai-chat-bubble a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+}
+
+.ai-chat-page .ai-chat-turn--chatbot .ai-chat-bubble a,
+.ai-chat-page .ai-chat-chatbot .ai-chat-bubble a {
+  color: #1d4ed8;
+}
+
+.ai-chat-page .ai-chat-bubble code {
+  font-family: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  background: rgba(135, 144, 154, 0.18);
+  color: inherit;
+  padding: 0.12em 0.36em;
+  border-radius: 5px;
+}
+
+.ai-chat-page .ai-chat-turn--user .ai-chat-bubble code,
+.ai-chat-page .ai-chat-user .ai-chat-bubble code {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.ai-chat-page .ai-chat-bubble pre {
+  overflow-x: auto;
+  padding: 1rem;
+  border-radius: 0.65rem;
+  background: #111827;
+  color: #f9fafb;
+  margin: 0 0 0.7em;
+  font-family: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+}
+
+.ai-chat-page .ai-chat-bubble pre code {
+  background: none;
+  padding: 0;
+  color: inherit;
+  white-space: pre;
+  font-size: 0.88em;
+}
+
+.ai-chat-page .ai-chat-bubble table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0 0 0.9em;
+  font-size: 0.92em;
+  color: inherit;
+}
+
+.ai-chat-page .ai-chat-bubble thead,
+.ai-chat-page .ai-chat-bubble tbody,
+.ai-chat-page .ai-chat-bubble tr {
+  color: inherit;
+}
+
+.ai-chat-page .ai-chat-bubble th,
+.ai-chat-page .ai-chat-bubble td {
+  border: 1.5px solid #9aa3b2;
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+  color: inherit;
+}
+
+.ai-chat-page .ai-chat-bubble th {
+  background: rgba(0, 0, 0, 0.04);
+  font-weight: 700;
+}
+
+.ai-chat-page .ai-chat-bubble img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+  margin: 0 0 0.7em;
+}
+
+@media (max-width: 520px) {
+  .ai-chat-page .ai-chat-turn { max-width: 100%; }
+  .ai-chat-page .ai-chat-window { padding: 0.75rem; }
+}</style>
+</head>
+<body>
+<div class="ai-chat-page">
+  <div class="ai-chat-window">
+  <div class="ai-chat-log">
+    <section class="ai-chat-turn ai-chat-turn--user ai-chat-user">
+<div class="ai-chat-role">User</div>
+<div class="ai-chat-bubble">
+  <p>Tell me about gravity?</p>
+</div>
+    </section>
+
+    <section class="ai-chat-turn ai-chat-turn--chatbot ai-chat-chatbot">
+<div class="ai-chat-role">Chatbot</div>
+<div class="ai-chat-bubble">
+  <p>Gravity is the force that attracts objects with mass toward each other. It is why things fall to the ground, why planets orbit stars, and why galaxies hold together.</p>
+        <p>On Earth, gravity pulls objects toward the planet’s center. Near Earth’s surface, falling objects accelerate at about <strong>9.8 m/s²</strong>, meaning their speed increases by 9.8 meters per second every second, ignoring air resistance.</p>
+        <p>Newton described gravity as a force between masses:</p>
+        <p>$$F = G\frac{m_1 m_2}{r^2}$$</p>
+        <p>This means gravity gets stronger when masses are larger, and weaker when the distance between them increases.</p>
+        <p>Einstein later gave a deeper explanation: gravity is not just a force, but the effect of mass and energy bending spacetime. Objects like Earth and the Sun curve spacetime, and other objects move along those curves. That is why planets orbit the Sun.</p>
+        <p>Gravity also explains:</p>
+        <ul>
+        <li><strong>Weight:</strong> your weight is the force of gravity acting on your mass.</li>
+        <li><strong>Orbits:</strong> satellites keep “falling” around Earth rather than straight down.</li>
+        <li><strong>Tides:</strong> the Moon’s gravity pulls on Earth’s oceans.</li>
+        <li><strong>Black holes:</strong> regions where gravity is so strong that not even light can escape once inside the event horizon.</li>
+        </ul>
+        <p>Gravity is the weakest of the four fundamental forces, but it dominates on cosmic scales because it always attracts and acts over very long distances.</p>
+</div>
+    </section>
+
+    <section class="ai-chat-turn ai-chat-turn--user ai-chat-user">
+<div class="ai-chat-role">User</div>
+<div class="ai-chat-bubble">
+  <p>Show me a simple explanation of an html page - include a code block</p>
+</div>
+    </section>
+
+    <section class="ai-chat-turn ai-chat-turn--chatbot ai-chat-chatbot">
+<div class="ai-chat-role">Chatbot</div>
+<div class="ai-chat-bubble">
+  <p>An <strong>HTML page</strong> is a text file that tells a web browser what to display. HTML uses <strong>tags</strong> like <code>&lt;h1&gt;</code>, <code>&lt;p&gt;</code>, and <code>&lt;a&gt;</code> to describe headings, paragraphs, links, and other content.</p>
+        <p>Here is a very simple HTML page:</p>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+  &lt;head&gt;
+    &lt;title&gt;My First Page&lt;/title&gt;
+  &lt;/head&gt;
+
+  &lt;body&gt;
+    &lt;h1&gt;Hello, world!&lt;/h1&gt;
+    &lt;p&gt;This is my first HTML page.&lt;/p&gt;
+    &lt;a href=&quot;https://example.com&quot;&gt;Visit example.com&lt;/a&gt;
+  &lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+        <p>The <code>&lt;head&gt;</code> holds information about the page, like the title shown in the browser tab, while the <code>&lt;body&gt;</code> holds the visible content. HTML gives the page its <strong>structure</strong>, and CSS controls how it <strong>looks</strong>.</p>
+</div>
+    </section>
+  </div>
+  </div>
+</div>
+</body>
+</html>

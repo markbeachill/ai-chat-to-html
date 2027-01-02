@@ -1,4 +1,4 @@
-const { contextBridge, ipcRenderer, webUtils } = require('electron');
+const { contextBridge, ipcRenderer } = require('electron');
 
 const call = name => arg => ipcRenderer.invoke(name, arg);
 
@@ -11,9 +11,6 @@ contextBridge.exposeInMainWorld('api', {
   deleteChat: call('chats:delete'),
   readClipboard: call('clip:read'),
   writeClipboard: call('clip:write'),
-  openFile: call('file:open'),
-  readDropped: file => ipcRenderer.invoke('file:read', webUtils.getPathForFile(file)),
-  exportTurns: call('export:turns'),
   saveFile: call('file:save'),
   openSaved: call('file:openSaved'),
   chooseFolder: call('folder:choose')

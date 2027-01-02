@@ -16,6 +16,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="AI Chat to HTML: turn AI chats into HTML pages">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="lib/icon.png">
   <link rel="stylesheet" href="site.css">
 </head>
 <body>
@@ -24,13 +25,10 @@
       <a class="brand" href="index.html">AI Chat <span>&rarr;</span> HTML</a>
       <nav class="nav">
         <a href="index.html">Home</a>
-        <a href="instructions.html">Instructions</a>
-        <a href="app.html">App</a>
-        <a href="online-converter.html">Online</a>
-        <a href="tool.html">Python</a>
-        <a href="collector.html">Collector</a>
-        <a href="styling.html">Styles</a>
-        <a href="word.html">Word</a>
+        <a href="web-app/index.html">Web app</a>
+        <a href="app.html">Desktop app</a>
+        <a href="instructions.html">Guide</a>
+        <a href="download.html">Download</a>
       </nav>
     </div>
   </header>
@@ -44,15 +42,14 @@
 
       <h2>What it's for</h2>
       <p>AI Chat to HTML turns a saved AI conversation into something you can
-        share: a clean web page styled like a chat window, or a transcript ready
-        to paste into Microsoft Word. The conversation is edited
-        first, so the wording and structure are easy to tidy before anything is
-        converted.</p>
-      <p>The online converter and the Python tool are small and single-purpose:
-        they read an agreed transcript format and produce a finished page. They
-        deliberately don't detect roles automatically, handle attachments, or
-        import export files. The <a href="app.html">desktop app</a> does more: it
-        opens ChatGPT and Claude exports, and lets you edit a chat turn by turn.</p>
+        share: a clean web page styled like a chat window, or a Word transcript.
+        You edit the conversation first, so the wording and structure are easy to
+        tidy before you save it.</p>
+      <p>The <a href="web-app/index.html">web app</a> and the
+        <a href="app.html">desktop app</a> are the same app, used in a browser or
+        installed. The <a href="tool.html">Python tool</a> is a smaller, separate
+        program for the command line. It reads one agreed transcript format and
+        makes a finished page.</p>
 
       <h2>Part of the AI Personal Tutor Toolkit</h2>
       <p>This tool accompanies the
@@ -76,17 +73,18 @@
         under the MIT licence and is free to use, adapt and share.</p>
 
       <h2>For developers</h2>
-      <p>The Python tool is a single script with one dependency, designed to work
+      <p>The web and desktop apps share their screens and converter, which are
+        plain HTML, CSS and JavaScript. The Python tool is a single script with one dependency, designed to work
         on a clean folder and to be easy to customise &mdash; you can supply your own
         stylesheet template, add themes, or change the output. The
-        <a href="reference.html">reference</a> covers every option.</p>
+        <a href="reference.html">reference</a> covers every Python option.</p>
     </div>
   </main>
 
   <footer class="site-foot">
     <div class="wrap">
-      <span>AI Chat to HTML &mdash; MIT licensed.</span>
-      <span><a href="about.html">About</a> · <a href="markdown-guide.html">Markdown guide</a> · <a href="https://github.com/markbeachill/ai-chat-to-html">Source on GitHub</a></span>
+      <span>AI Chat to HTML, free under the MIT licence.</span>
+      <span><a href="collector.html">Collector</a> &middot; <a href="styling.html">Styles</a> &middot; <a href="word.html">Word</a> &middot; <a href="tool.html">Python tool</a> &middot; <a href="about.html">About</a> &middot; <a href="https://github.com/markbeachill/ai-chat-to-html">GitHub</a></span>
     </div>
   </footer>
 </body>
