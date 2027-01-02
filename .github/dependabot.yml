@@ -1,0 +1,29 @@
+# Dependabot opens a pull request when Electron or another package the desktop app uses has a
+# new version. Updates wait a few days first, in case a new version turns out to be faulty.
+# They merge themselves once the tests pass (dependabot-merge in workflows/build.yml).
+# Once a month, app-updates.yml releases a new version of the app with them inside.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /desktop
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 5
+      semver-major-days: 14
+    groups:
+      # Electron always comes in a pull request of its own; the other small updates share one.
+      small-updates:
+        patterns: ['*']
+        exclude-patterns: [electron]
+        update-types: [minor, patch]
+
+  # The actions the workflows use. GitHub does not let a workflow merge a change to workflows,
+  # so these wait for you to merge them.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: quarterly
+    groups:
+      actions:
+        patterns: ['*']

@@ -1,0 +1,27 @@
+name: App updates
+# Once a month, looks whether Electron or a package inside the app has been updated since the last
+# release. If so, it starts build.yml, which builds and tests a new version and releases it only
+# if everything passes. If the app also has changes of your own that you have not released, it
+# leaves the release to you. "Run workflow" looks straight away.
+on:
+  schedule:
+    # 05:17 UTC on the 1st of each month. '17 5 1,15 * *' would be twice a month, '17 5 * * 1' every Monday.
+    - cron: '17 5 1 * *'
+  workflow_dispatch:
+permissions:
+  actions: write
+  contents: read
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: look
+        run: node .github/app-update.mjs check
+      - if: steps.look.outputs.version != ''
+        run: gh workflow run build.yml --ref "$GITHUB_REF_NAME" -f update="$VERSION"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.look.outputs.version }}
