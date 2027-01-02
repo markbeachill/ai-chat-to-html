@@ -61,6 +61,10 @@ const handlers = {
   'clip:write': ({ text, html }) => clipboard.write([
     new ClipboardItem({ 'text/plain': text, ...(html && { 'text/html': html }) })
   ]),
+  'word:make': async ({ html, title }) => {
+    const toDocx = require('@turbodocx/html-to-docx');
+    return Buffer.from(await toDocx(html, null, { title, font: 'Calibri', table: { row: { cantSplit: true } } }));
+  },
   'file:save': async ({ name, kind, content }) => {
     const filters = {
       html: [{ name: 'Web page', extensions: ['html'] }],
@@ -69,14 +73,7 @@ const handlers = {
     }[kind];
     const target = await askWhereToSave(`${name}.${kind}`, filters);
     if (!target) return null;
-    let data = content;
-    if (kind === 'docx') {
-      const toDocx = require('@turbodocx/html-to-docx');
-      data = Buffer.from(await toDocx(content, null, {
-        title: name, font: 'Calibri', table: { row: { cantSplit: true } }
-      }));
-    }
-    fs.writeFileSync(target, data);
+    fs.writeFileSync(target, content);
     lastSaved = target;
     return target;
   },

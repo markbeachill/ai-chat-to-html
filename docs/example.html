@@ -37,13 +37,12 @@
     <div class="wrap">
       <p class="eyebrow">Worked example</p>
       <h1>From this text, to this page.</h1>
-      <p class="lead">A short two-question conversation, converted with the
-        <a href="tool.html">Python tool</a> and no special options. The web and desktop
-        apps read the same text and make a page like it. Below is the exact input, then the exact page
+      <p class="lead">A short two-question conversation, opened in the
+        <a href="web-app/index.html">web app</a> and saved without changing anything. Below is the exact input, then the exact page
         it produced &mdash; shown live in its own styling.</p>
 
       <div class="actions">
-        <a class="btn btn-primary" href="example/aichat.html">Open the rendered page in a new tab</a>
+        <a class="btn btn-primary" href="example/app/default.html">Open the rendered page in a new tab</a>
         <a class="btn btn-ghost" href="instructions.html">Read the guide</a>
       </div>
 
@@ -99,28 +98,14 @@ Here is a very simple HTML page:
 The `&lt;head&gt;` holds information about the page, like the title shown in the browser tab, while the `&lt;body&gt;` holds the visible content. HTML gives the page its **structure**, and CSS controls how it **looks**.</code></pre>
 
       <h2>2. The generated page</h2>
-      <p>Running <code>python3 aichatprocess.py</code> turns the text above into
-        the page below. The code examples render as visible code blocks rather
-        than being treated as part of the page, so a conversation about HTML
-        displays safely.</p>
+      <p><strong>Save web page</strong> turns the text above into the page below.
+        The formula is laid out properly, and the code shows as code rather than
+        becoming part of the page.</p>
 
       <div class="frame-wrap frame-wide">
         <div class="demo-bar"><i></i><i></i><i></i></div>
-        <iframe class="demo-frame" src="example/aichat.html" height="760"
+        <iframe class="demo-frame" src="example/app/default.html" height="760"
                 title="The full rendered example page" loading="lazy"></iframe>
-      </div>
-      <p class="demo-cap">This is the actual <code>aichat.html</code>, styled by
-        the generated <code>aichat.css</code>.</p>
-
-      <div class="note">
-        <strong>About the maths line.</strong> By default the formula in the
-        first answer appears as plain text. If you wrap maths in <code>$…$</code>
-        or <code>$$…$$</code> and run with <code>--math</code>, the web page
-        typesets it with KaTeX &mdash;
-        <a href="example/aichat-math.html">see the same example with maths on</a>.
-        This applies to the web page only; the Word version always shows maths as
-        plain text, and <code>--math</code> adds a small online dependency, so
-        it's off unless you ask for it.
       </div>
 
       <h2>Change the look</h2>
@@ -128,10 +113,8 @@ The `&lt;head&gt;` holds information about the page, like the title shown in the
         and in its own colours.</p>
 
       <h2 id="word">A version for Word</h2>
-      <p>The web and desktop apps save a Word file for you. With the Python tool, running with <code>--word-output</code> produces a second page built for
-        pasting into Microsoft Word &mdash; a clean transcript rather than a chat UI,
-        since Word strips the bubbles and alignment anyway. Open it, select all,
-        and paste. It comes in three looks (set with <code>--word-style</code>):</p>
+      <p><strong>Save Word file</strong> makes a clean transcript instead of a chat
+        window. It comes in three styles:</p>
       <div class="actions">
         <a class="btn btn-ghost" href="example/word/word-default.html">Default &rarr;</a>
         <a class="btn btn-ghost" href="example/word/word-compact.html">Compact &rarr;</a>
@@ -145,7 +128,7 @@ The `&lt;head&gt;` holds information about the page, like the title shown in the
   <footer class="site-foot">
     <div class="wrap">
       <span>AI Chat to HTML, free under the MIT licence.</span>
-      <span><a href="collector.html">Collector</a> &middot; <a href="styling.html">Styles</a> &middot; <a href="word.html">Word</a> &middot; <a href="tool.html">Python tool</a> &middot; <a href="about.html">About</a> &middot; <a href="https://github.com/markbeachill/ai-chat-to-html">GitHub</a></span>
+      <span><a href="collector.html">Collector</a> &middot; <a href="styling.html">Styles</a> &middot; <a href="word.html">Word</a> &middot; <a href="about.html">About</a> &middot; <a href="https://github.com/markbeachill/ai-chat-to-html">GitHub</a></span>
     </div>
   </footer>
 </body>

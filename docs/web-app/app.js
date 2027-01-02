@@ -1,6 +1,6 @@
 const $ = id => document.getElementById(id);
 const settings = { theme: 'default', wordStyle: 'default', view: 'chat', userLabel: '', botLabel: '',
-  outputFolder: '', customCss: '', colours: {}, prompts: [], prompt: '' };
+  outputFolder: '', customCss: '', colours: {}, maths: true, prompts: [], prompt: '' };
 
 let chat = null;       // { id, title, note, turns: [{ id, role, content }], updated }
 let editing = null;    // id of the turn being edited
@@ -327,7 +327,7 @@ function drawTurn(turn, i) {
       event.preventDefault();
       if (getSelection().isCollapsed) edit(turn.id);
     } });
-    if (turn.content.trim()) body.innerHTML = markdownToHtml(turn.content);
+    if (turn.content.trim()) body.innerHTML = markdownToHtml(turn.content, maths());
     else body.append(el('p', { className: 'empty', textContent: 'Empty turn. Click to write.' }));
     card.append(body);
     return card;
@@ -388,11 +388,12 @@ function drawAll() {
 
 // ---------------------------------------------------------------- output
 
+const maths = () => settings.maths && showFormula;
 const labelled = () => chat.turns.map(t => ({ ...t, label: labelFor(t.role) }));
 const fileName = () => (chat.title || 'aichat').replace(/[<>:"/\\|?*\x00-\x1f]/g, ' ').replace(/\s+/g, ' ').trim().replace(/\.+$/, '') || 'aichat';
 // Keep "</style>" in someone's CSS from ending the style block.
 const pageCss = () => `${chatCss(settings.theme, coloursFor('chat'))}\n${settings.customCss}`.replace(/<\/(style)/gi, '<\\/$1');
-const chatSnippet = () => `<style>\n${pageCss()}\n</style>\n\n${renderChat(labelled())}`;
+const chatSnippet = () => `<style>\n${pageCss()}\n</style>\n\n${renderChat(labelled(), maths())}`;
 
 function page(body, css = '') {
   return `<!DOCTYPE html>
@@ -442,7 +443,7 @@ function drawColours() {
   $('resetColours').disabled = !Object.keys(coloursFor(view)).length;
 }
 
-const wordBody = () => renderWord(labelled(), settings.wordStyle, coloursFor('word'));
+const wordBody = (formula = maths()) => renderWord(labelled(), settings.wordStyle, coloursFor('word'), formula);
 
 function drawPreview() {
   const word = settings.view === 'word';
@@ -456,10 +457,10 @@ function drawPreview() {
 const transcript = () => chat.turns
   .map(t => `# **[${t.role.toUpperCase()}]**\n\n${t.content.trim()}\n`).join('\n');
 
-async function save(kind, content) {
+async function save(kind, make) {
   say('Saving…');
   try {
-    const target = await window.api.saveFile({ name: fileName(), kind, content });
+    const target = await window.api.saveFile({ name: fileName(), kind, content: await make() });
     if (target) say(`Saved ${target}`, true);
     else say('');
   } catch (error) {
@@ -583,19 +584,35 @@ on('addTurn', () => {
   document.querySelector('.turn.editing textarea').focus();
 });
 
-on('saveHtml', () => save('html', page(chatSnippet())));
+on('saveHtml', () => save('html', () => page(chatSnippet())));
 // The Word file writer ignores line breaks and runs of spaces in code blocks.
-const docxBody = () => wordBody().replace(/(<pre[^>]*>)([\s\S]*?)(<\/pre>)/g, (_all, start, code, end) =>
+const docxBody = formula => wordBody(formula).replace(/(<pre[^>]*>)([\s\S]*?)(<\/pre>)/g, (_all, start, code, end) =>
   start + code.replace(/\n(<\/code>)$/, '$1').replace(/\n/g, '<br>')
     .replace(/(<[^>]*>)|  /g, (_match, tag) => tag || '\u00a0\u00a0') + end);
 
-on('saveDocx', () => save('docx', page(docxBody())));
-on('saveMd', () => save('md', transcript()));
+// The writer doesn't know formulas either, so marks hold their places until
+// the finished file can be given real Word equations.
+async function makeWordFile() {
+  const equations = [];
+  const hold = (tex, display, source) => {
+    try {
+      return equationMark(equations.push(mathmlToOmml(formulaToMathml(tex, display), display)) - 1);
+    } catch {
+      return escapeHtml(source);
+    }
+  };
+  const file = await window.api.makeWord({ html: page(docxBody(settings.maths && hold)), title: fileName() });
+  return equations.length ? addEquations(file, equations) : file;
+}
+
+on('saveDocx', () => save('docx', makeWordFile));
+on('saveMd', () => save('md', transcript));
 on('copyHtml', async () => {
   await copy({ text: chatSnippet() }, 'HTML copied, ready to paste into a web page.');
 });
 on('copyWord', async () => {
-  await copy({ html: wordBody(), text: transcript() }, 'Copied. Paste it into Word.');
+  // Word can't read formulas from a browser's clipboard, so they go as their LaTeX.
+  await copy({ html: wordBody(settings.maths && ((_tex, _display, source) => escapeHtml(source))), text: transcript() }, 'Copied. Paste it into Word.');
 });
 
 const restyle = changes => { saveSettings(changes); drawColours(); drawPreview(); };
@@ -613,6 +630,7 @@ on('swapPane', () => {
   $('swapPane').setAttribute('aria-pressed', String(preview));
 });
 for (const id of ['userLabel', 'botLabel', 'customCss']) on(id, () => saveSettings({ [id]: $(id).value }), 'input');
+on('maths', () => saveSettings({ maths: $('maths').checked }), 'change');
 on('pickFolder', async () => {
   const outputFolder = await window.api.chooseFolder();
   if (outputFolder) { saveSettings({ outputFolder }); $('folder').textContent = outputFolder; }
@@ -642,6 +660,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) saveN
 (async () => {
   Object.assign(settings, await window.api.getSettings());
   for (const id of ['theme', 'wordStyle', 'userLabel', 'botLabel', 'customCss']) $(id).value = settings[id];
+  $('maths').checked = settings.maths;
   $('folder').textContent = settings.outputFolder || 'Documents';
   drawPrompts();
   drawColours();

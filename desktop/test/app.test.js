@@ -57,7 +57,7 @@ const packaged = process.argv.includes('--packaged') && path.join(root, 'dist', 
   await page.fill('#promptName', 'Short');
   await click('Save as new');
   await shot('start');
-  await clip('Some of it is missing.\n# **[USER]**\nHi <b>x</b>\n# **[CHATBOT]**\nOne\n\nTwo\n# **[CHATBOT]**\n```py\ndef f():\n    return 1\n```\n\n| A | B |\n| - | - |\n| 1 | 2 |');
+  await clip('Some of it is missing.\n# **[USER]**\nHi <b>x</b>\n# **[CHATBOT]**\nOne\n\nTwo\n# **[CHATBOT]**\n```py\ndef f():\n    return 1\n```\n\n| A | B |\n| - | - |\n| 1 | $x^2$ |');
   await click('Paste the reply');
   await page.getByText('Worth checking').waitFor();
   assert.equal((await turns()).length, 3);
@@ -117,6 +117,7 @@ const packaged = process.argv.includes('--packaged') && path.join(root, 'dist', 
   await page.getByText('o.docx').waitFor();
   const docx = await JSZip.loadAsync(fs.readFileSync(path.join(tmp, 'o.docx')));
   assert.match(await docx.file('word/document.xml').async('string'), /def f\(\):(?:(?!return).)*<w:br(?:(?!return).)*\u00a0{4}return 1/s);
+  assert.match(await docx.file('word/document.xml').async('string'), /<m:oMath[ >].*<m:sSup>/s);
   await click('Copy for Word');
   await page.getByText('Paste it into Word').waitFor();
   assert.match(await app.evaluate(({ clipboard }) => clipboard.read()

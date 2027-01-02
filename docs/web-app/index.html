@@ -141,6 +141,8 @@
         <span class="label">Folder to save in</span>
         <div class="row"><span id="folder"></span><button id="pickFolder">Choose folder</button></div>
       </div>
+      <label class="tick"><input id="maths" type="checkbox"> Show maths</label>
+      <p class="hint">Turns LaTeX such as $E = mc^2$ or \(E = mc^2\) into formulas. Turn it off if dollar signs in a chat come out wrong.</p>
       <label>Your own CSS for web pages
         <textarea id="customCss" rows="8" spellcheck="false" placeholder=".ai-chat-page .ai-chat-bubble { font-size: 18px; }"></textarea>
       </label>
@@ -161,9 +163,11 @@
   <input id="fileInput" type="file" accept=".txt,.md,.markdown,.zip,.json" hidden>
 
   <script src="../lib/markdown-it-14.1.0.min.js"></script>
+  <script src="../lib/katex.js"></script>
   <script src="../lib/converter.js"></script>
   <script src="../lib/prompt.js"></script>
   <script src="../lib/zip.js"></script>
+  <script src="equations.js"></script>
   <script src="exports.js"></script>
   <script src="web.js"></script>
   <script src="app.js"></script>

@@ -14,6 +14,8 @@ fs.writeFileSync(path.join(lib, 'prompt.js'), `const DEFAULT_PROMPT = ${JSON.str
 const vendor = (name, file) => fs.copyFileSync(path.join(__dirname, 'node_modules', file), path.join(lib, name));
 vendor('html-to-docx.js', '@turbodocx/html-to-docx/dist/html-to-docx.browser.js');
 vendor('html-to-docx-LICENSE.txt', '@turbodocx/html-to-docx/LICENSE');
+vendor('katex.js', 'katex/dist/katex.min.js');
+vendor('katex-LICENSE.txt', 'katex/LICENSE');
 vendor('zip.js', '@zip.js/zip.js/dist/zip-core.min.js');
 vendor('zip-LICENSE.txt', '@zip.js/zip.js/LICENSE');
 
