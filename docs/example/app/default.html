@@ -126,6 +126,22 @@
   font-style: italic;
 }
 
+.ai-chat-page .ai-chat-bubble math {
+  font-family: "Cambria Math", "STIX Two Math", "STIX Math", "Latin Modern Math", "Noto Sans Math", math;
+  font-size: 1.1em;
+}
+
+.ai-chat-page .ai-chat-bubble menclose {
+  border: 1px solid;
+  padding: 0.2em;
+}
+
+.ai-chat-page .ai-chat-bubble math[display="block"] {
+  margin: 0.3em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
 .ai-chat-page .ai-chat-bubble ul,
 .ai-chat-page .ai-chat-bubble ol {
   margin: 0 0 0.7em;
@@ -268,7 +284,7 @@
   <p>Gravity is the force that attracts objects with mass toward each other. It is why things fall to the ground, why planets orbit stars, and why galaxies hold together.</p>
         <p>On Earth, gravity pulls objects toward the planet’s center. Near Earth’s surface, falling objects accelerate at about <strong>9.8 m/s²</strong>, meaning their speed increases by 9.8 meters per second every second, ignoring air resistance.</p>
         <p>Newton described gravity as a force between masses:</p>
-        <p>$$F = G\frac{m_1 m_2}{r^2}$$</p>
+        <p><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>F</mi><mo>=</mo><mi>G</mi><mfrac><mrow><msub><mi>m</mi><mn>1</mn></msub><msub><mi>m</mi><mn>2</mn></msub></mrow><msup><mi>r</mi><mn>2</mn></msup></mfrac></mrow><annotation encoding="application/x-tex">F = G\frac{m_1 m_2}{r^2}</annotation></semantics></math></p>
         <p>This means gravity gets stronger when masses are larger, and weaker when the distance between them increases.</p>
         <p>Einstein later gave a deeper explanation: gravity is not just a force, but the effect of mass and energy bending spacetime. Objects like Earth and the Sun curve spacetime, and other objects move along those curves. That is why planets orbit the Sun.</p>
         <p>Gravity also explains:</p>

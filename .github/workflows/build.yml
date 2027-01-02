@@ -1,7 +1,6 @@
 # Builds and tests the desktop app on Windows, Mac and Linux.
 # On main it also publishes: when desktop/package.json has a new version, it
-# makes a GitHub release and puts the links on docs/download.html. The Python
-# tool's zips are refreshed whenever their contents change.
+# makes a GitHub release and puts the links on docs/download.html.
 name: Build
 
 on:
@@ -13,12 +12,7 @@ on:
       - docs/lib/**
       - docs/web-app/**
       - docs/example/**
-      - test/**
-      - aichatprocess.py
-      - aichat-template.css
-      - requirements.txt
       - conversation-collector-prompt.md
-      - build-downloads.sh
       - build-download-page.py
   pull_request:
     paths: *paths
@@ -28,13 +22,6 @@ permissions:
   contents: read
 
 jobs:
-  python:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - run: python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-      - run: .venv/bin/python -m unittest discover test
-
   app:
     strategy:
       fail-fast: false
@@ -86,7 +73,7 @@ jobs:
 
   publish:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: [python, app]
+    needs: app
     runs-on: ubuntu-latest
     concurrency: publish
     permissions:
@@ -112,10 +99,9 @@ jobs:
           fi
           # Checked separately, so a re-run finishes a release that stopped half way.
           grep -q "/download/v$version/" docs/download.html || python3 build-download-page.py "$version" built
-      - run: bash build-downloads.sh
       - name: Update the website
         run: |
-          git add docs/download.html docs/downloads
+          git add docs/download.html
           git diff --cached --quiet && exit 0
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

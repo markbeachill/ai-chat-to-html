@@ -56,7 +56,11 @@ if (isWeb) (() => {
     return wordLibrary;
   };
 
-  const TYPES = { html: 'text/html', md: 'text/markdown' };
+  const TYPES = {
+    html: 'text/html;charset=utf-8',
+    md: 'text/markdown;charset=utf-8',
+    docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+  };
 
   window.api = {
     getSettings: async () => readSettings(),
@@ -83,18 +87,12 @@ if (isWeb) (() => {
         'text/plain': new Blob([text], { type: 'text/plain' }), 'text/html': new Blob([html], { type: 'text/html' })
       })])
       : navigator.clipboard.writeText(text)),
+    makeWord: async ({ html, title }) => {
+      const toDocx = await loadWordLibrary();
+      return toDocx(html, null, { title, font: 'Calibri', table: { row: { cantSplit: true } } });
+    },
     saveFile: async ({ name, kind, content }) => {
-      let blob;
-      if (kind === 'docx') {
-        const toDocx = await loadWordLibrary();
-        blob = new Blob([await toDocx(content, null, {
-          title: name, font: 'Calibri', table: { row: { cantSplit: true } }
-        })],
-          { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
-      } else {
-        blob = new Blob([content], { type: `${TYPES[kind]};charset=utf-8` });
-      }
-      download(blob, `${name}.${kind}`);
+      download(new Blob([content], { type: TYPES[kind] }), `${name}.${kind}`);
       return `${name}.${kind} to your downloads`;
     }
   };

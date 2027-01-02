@@ -3,41 +3,42 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AI Chat — Word (plain) (Word version)</title>
-  <link rel="stylesheet" href="word-plain.css">
+  <title>AI Chat example, Word plain style</title>
+  <style>body { margin: 0; }
+/* Word-friendly transcript styles (plain) — browser view only.
+ * Inline styles on each element are what survive a paste into Word; these
+ * rules just tidy the browser view.
+ */
+body { background: #ffffff; margin: 24px; }
+.word-transcript { max-width: 680px; font-family: Calibri, Arial, sans-serif; }
+.wt { margin:0 0 14px 0; padding:0; }
+.wt:last-child { border-bottom: none; }
+.wt-role { margin:0 0 4px 0; font-family:Calibri,Arial,sans-serif; font-size:11pt; font-weight:bold; color:#000000; }
+.wt--user .wt-role { margin:0 0 4px 0; font-family:Calibri,Arial,sans-serif; font-size:11pt; font-weight:bold; color:#000000; }
+.wt-body { margin:0; font-family:Calibri,Arial,sans-serif; font-size:11pt; color:#000000; line-height:1.5; }
+.wt-body p { margin:0 0 8px 0; }
+.wt-body ul, .wt-body ol { margin:0 0 8px 0; padding-left:22px; }
+.wt-body li { margin:0 0 3px 0; }
+.wt-body pre { margin:0 0 10px 0; padding:8px 10px; border:1px solid #cccccc; font-family:Consolas,monospace; font-size:10pt; white-space:pre-wrap; }
+.wt-body code { font-family:Consolas,monospace; font-size:10pt; }
+.wt-body pre code { background: none; }
+</style>
 </head>
 <body>
-
-<p style="font-family:Arial,sans-serif; font-size:9pt; color:#888888;
-   margin:0 0 16px 0;">Select all of the transcript below and copy it into
-   Word. (This note won't be part of the useful selection.)</p>
-
-<!-- ******************************************** -->
-<!-- ******************************************** -->
-<!-- ******************************************** -->
-<!-- ******************************************** -->
-<!-- ******************************************** -->
-<!-- COPY WORD TRANSCRIPT START                   -->
-<!-- ******************************************** -->
-<!-- ******************************************** -->
-<!-- ******************************************** -->
-<!-- ******************************************** -->
-<!-- ******************************************** -->
-
 <div class="word-transcript" style="max-width:680px; font-family:Calibri,Arial,sans-serif;">
   <div class="wt wt--user" style="margin:0 0 14px 0; padding:0;">
     <p class="wt-role" style="margin:0 0 4px 0; font-family:Calibri,Arial,sans-serif; font-size:11pt; font-weight:bold; color:#000000;">User</p>
     <div class="wt-body" style="margin:0; font-family:Calibri,Arial,sans-serif; font-size:11pt; color:#000000; line-height:1.5;">
-      <p style="margin:0 0 8px 0;">Tell me about gravity?</p>
+<p style="margin:0 0 8px 0;">Tell me about gravity?</p>
     </div>
   </div>
   <div class="wt wt--chatbot" style="margin:0 0 14px 0; padding:0;">
     <p class="wt-role" style="margin:0 0 4px 0; font-family:Calibri,Arial,sans-serif; font-size:11pt; font-weight:bold; color:#000000;">Chatbot</p>
     <div class="wt-body" style="margin:0; font-family:Calibri,Arial,sans-serif; font-size:11pt; color:#000000; line-height:1.5;">
-      <p style="margin:0 0 8px 0;">Gravity is the force that attracts objects with mass toward each other. It is why things fall to the ground, why planets orbit stars, and why galaxies hold together.</p>
+<p style="margin:0 0 8px 0;">Gravity is the force that attracts objects with mass toward each other. It is why things fall to the ground, why planets orbit stars, and why galaxies hold together.</p>
       <p style="margin:0 0 8px 0;">On Earth, gravity pulls objects toward the planet’s center. Near Earth’s surface, falling objects accelerate at about <strong>9.8 m/s²</strong>, meaning their speed increases by 9.8 meters per second every second, ignoring air resistance.</p>
       <p style="margin:0 0 8px 0;">Newton described gravity as a force between masses:</p>
-      <p style="margin:0 0 8px 0;">$$F = G\frac{m_1 m_2}{r^2}$$</p>
+      <p style="margin:0 0 8px 0;"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>F</mi><mo>=</mo><mi>G</mi><mfrac><mrow><msub><mi>m</mi><mn>1</mn></msub><msub><mi>m</mi><mn>2</mn></msub></mrow><msup><mi>r</mi><mn>2</mn></msup></mfrac></mrow><annotation encoding="application/x-tex">F = G\frac{m_1 m_2}{r^2}</annotation></semantics></math></p>
       <p style="margin:0 0 8px 0;">This means gravity gets stronger when masses are larger, and weaker when the distance between them increases.</p>
       <p style="margin:0 0 8px 0;">Einstein later gave a deeper explanation: gravity is not just a force, but the effect of mass and energy bending spacetime. Objects like Earth and the Sun curve spacetime, and other objects move along those curves. That is why planets orbit the Sun.</p>
       <p style="margin:0 0 8px 0;">Gravity also explains:</p>
@@ -53,15 +54,15 @@
   <div class="wt wt--user" style="margin:0 0 14px 0; padding:0;">
     <p class="wt-role" style="margin:0 0 4px 0; font-family:Calibri,Arial,sans-serif; font-size:11pt; font-weight:bold; color:#000000;">User</p>
     <div class="wt-body" style="margin:0; font-family:Calibri,Arial,sans-serif; font-size:11pt; color:#000000; line-height:1.5;">
-      <p style="margin:0 0 8px 0;">Show me a simple explanation of an html page - include a code block</p>
+<p style="margin:0 0 8px 0;">Show me a simple explanation of an html page - include a code block</p>
     </div>
   </div>
   <div class="wt wt--chatbot" style="margin:0 0 14px 0; padding:0;">
     <p class="wt-role" style="margin:0 0 4px 0; font-family:Calibri,Arial,sans-serif; font-size:11pt; font-weight:bold; color:#000000;">Chatbot</p>
     <div class="wt-body" style="margin:0; font-family:Calibri,Arial,sans-serif; font-size:11pt; color:#000000; line-height:1.5;">
-      <p style="margin:0 0 8px 0;">An <strong>HTML page</strong> is a text file that tells a web browser what to display. HTML uses <strong>tags</strong> like <code style="font-family:Consolas,monospace; font-size:10pt;">&lt;h1&gt;</code>, <code style="font-family:Consolas,monospace; font-size:10pt;">&lt;p&gt;</code>, and <code style="font-family:Consolas,monospace; font-size:10pt;">&lt;a&gt;</code> to describe headings, paragraphs, links, and other content.</p>
+<p style="margin:0 0 8px 0;">An <strong>HTML page</strong> is a text file that tells a web browser what to display. HTML uses <strong>tags</strong> like <code style="font-family:Consolas,monospace; font-size:10pt;">&lt;h1&gt;</code>, <code style="font-family:Consolas,monospace; font-size:10pt;">&lt;p&gt;</code>, and <code style="font-family:Consolas,monospace; font-size:10pt;">&lt;a&gt;</code> to describe headings, paragraphs, links, and other content.</p>
       <p style="margin:0 0 8px 0;">Here is a very simple HTML page:</p>
-      <pre style="margin:0 0 10px 0; padding:8px 10px; border:1px solid #cccccc; font-family:Consolas,monospace; font-size:10pt; white-space:pre-wrap;"><code class="language-html" style="font-family:Consolas,monospace; font-size:10pt;">&lt;!DOCTYPE html&gt;
+      <pre><code style="font-family:Consolas,monospace; font-size:10pt;">&lt;!DOCTYPE html&gt;
 &lt;html&gt;
   &lt;head&gt;
     &lt;title&gt;My First Page&lt;/title&gt;
@@ -78,18 +79,5 @@
     </div>
   </div>
 </div>
-
-<!-- ******************************************** -->
-<!-- ******************************************** -->
-<!-- ******************************************** -->
-<!-- ******************************************** -->
-<!-- ******************************************** -->
-<!-- COPY WORD TRANSCRIPT END                     -->
-<!-- ******************************************** -->
-<!-- ******************************************** -->
-<!-- ******************************************** -->
-<!-- ******************************************** -->
-<!-- ******************************************** -->
-
 </body>
 </html>

@@ -1,6 +1,6 @@
-// The converter shared by the web app and the desktop app. Needs markdown-it loaded first.
+// The converter shared by the web app and the desktop app. Needs markdown-it and
+// KaTeX loaded first.
 
-// Keep these rules in step with parse_transcript in aichatprocess.py.
 const ROLE_LINE = /^\s*(?:#{1,6}\s*[*_]*\s*\[\s*(USER|CHATBOT)\s*\].*|[>*_\s]*\[\s*(USER|CHATBOT)\s*\][*_:\s]*)$/i;
 const FENCE = /^\s*(?:>\s*)*(?:(?:[-*+]|\d+[.)])\s+)?(`{3,}|~{3,})(.*)$/;
 
@@ -99,6 +99,118 @@ function parseTranscript(text) {
   return turns;
 }
 
+// Formulas are LaTeX between $...$, $$...$$, \(...\) or \[...\]. A single dollar
+// only counts when it hugs its formula and no letter or digit follows the
+// closing one, so that "$5 and $10" stays as money.
+const MATHS_MARKS = [['$$', '$$', true], ['\\[', '\\]', true], ['\\(', '\\)', false], ['$', '$', false]];
+
+function mathsInline(state, silent) {
+  if (!state.env.maths) return false;
+  const { src, pos } = state;
+  const marks = MATHS_MARKS.find(([open]) => src.startsWith(open, pos));
+  if (!marks) return false;
+  const [open, close, display] = marks;
+  const start = pos + open.length;
+  let end = src.indexOf(close, start);
+  while (end > 0 && src[end - 1] === '\\' && close[0] === '$') end = src.indexOf(close, end + 1);
+  if (end < 0) return false;
+  const content = src.slice(start, end);
+  if (!content.trim() || content.includes('`')) return false;
+  if (open === '$' && (/^\s|\s$/.test(content) || /\w/.test(src[end + 1] || ''))) return false;
+  if (!silent) {
+    const token = state.push('maths', '', 0);
+    Object.assign(token, { content: content.trim(), block: display, markup: src.slice(pos, end + close.length) });
+  }
+  state.pos = end + close.length;
+  return true;
+}
+
+// A formula on lines of its own, whose text could look like a list or heading.
+function mathsBlock(state, line, lastLine, silent) {
+  if (!state.env.maths || state.sCount[line] - state.blkIndent >= 4) return false;
+  const text = n => state.src.slice(state.bMarks[n] + state.tShift[n], state.eMarks[n]).trim();
+  const marks = MATHS_MARKS.find(([open, , display]) => display && text(line).startsWith(open));
+  if (!marks) return false;
+  const [open, close] = marks;
+  const parts = [];
+  for (let n = line; n < lastLine; n += 1) {
+    if (n > line && text(n) && state.sCount[n] < state.blkIndent) return false;
+    const part = n === line ? text(n).slice(open.length) : text(n);
+    const end = part.indexOf(close);
+    if (end < 0) {
+      parts.push(part);
+      continue;
+    }
+    if (end + close.length !== part.length) return false; // more follows, so it is part of a sentence
+    parts.push(part.slice(0, end));
+    const content = parts.filter(Boolean).join('\n').trim();
+    if (!content) return false;
+    if (silent) return true;
+    const token = state.push('maths', '', 0);
+    Object.assign(token, { content, block: true, markup: `${open}${content}${close}`, map: [line, n + 1] });
+    state.line = n + 1;
+    return true;
+  }
+  return false;
+}
+
+// MathML, which browsers draw themselves, so a saved page needs no fonts or scripts.
+function formulaToMathml(tex, display) {
+  return window.katex.renderToString(tex, { output: 'mathml', displayMode: display, throwOnError: true })
+    .replace(/^<span class="katex">|<\/span>$/g, '');
+}
+
+// Browsers ignore MathML's request for bold, script or blackboard letters and
+// expect the special characters for them instead.
+const MATHS_LETTERS = { // where each alphabet starts: capitals, small letters, digits
+  bold: [0x1D400, 0x1D41A, 0x1D7CE], 'bold-italic': [0x1D468, 0x1D482], script: [0x1D49C, 0x1D4B6], fraktur: [0x1D504, 0x1D51E],
+  'double-struck': [0x1D538, 0x1D552, 0x1D7D8], 'sans-serif': [0x1D5A0, 0x1D5BA, 0x1D7E2], monospace: [0x1D670, 0x1D68A, 0x1D7F6]
+};
+const MATHS_ODD_LETTERS = { // these were given characters earlier, elsewhere
+  script: 'BℬEℰFℱHℋIℐLℒMℳRℛeℯgℊoℴ', fraktur: 'CℭHℌIℑRℜZℨ', 'double-struck': 'CℂHℍNℕPℙQℚRℝZℤ'
+};
+
+function styledLetters(mathml) {
+  return mathml.replace(/<(m[ino]|mtext) mathvariant="([\w-]+)">([^<&]*)</g, (all, tag, variant, text) => {
+    const starts = MATHS_LETTERS[variant];
+    if (!starts) return all;
+    const odd = MATHS_ODD_LETTERS[variant] || '';
+    return `<${tag} mathvariant="normal">${text.replace(/[A-Za-z0-9]/g, letter => {
+      const known = [...odd].findIndex((c, i) => i % 2 === 0 && c === letter);
+      if (known >= 0) return odd[known + 1];
+      const kind = letter <= '9' ? 2 : letter <= 'Z' ? 0 : 1;
+      return starts[kind] ? String.fromCodePoint(starts[kind] + letter.charCodeAt(0) - '0Aa'.charCodeAt([1, 2, 0][kind])) : letter;
+    })}<`;
+  });
+}
+
+// Browsers also ignore the column alignment that lines up equals signs.
+function alignedColumns(mathml) {
+  const tables = [];
+  return mathml.replace(/<(\/?)(mtable|mtr|mtd)\b([^>]*)>/g, (all, closing, tag, attributes) => {
+    if (tag === 'mtable') {
+      if (closing) tables.pop();
+      else tables.push({ sides: (attributes.match(/columnalign="([^"]*)"/)?.[1] || '').split(' '), column: 0 });
+    } else if (!closing && tag === 'mtr') {
+      tables.at(-1).column = 0;
+    } else if (!closing) {
+      const table = tables.at(-1);
+      const side = table.sides[table.column];
+      table.column += 1;
+      if (/^(left|right)$/.test(side)) return `<mtd style="text-align:${side}"${attributes}>`;
+    }
+    return all;
+  });
+}
+
+function showFormula(tex, display, source) {
+  try {
+    return alignedColumns(styledLetters(formulaToMathml(tex, display)));
+  } catch { // not valid LaTeX, or KaTeX is missing
+    return escapeHtml(source);
+  }
+}
+
 function createMarkdownRenderer() {
   if (!window.markdownit) return null;
 
@@ -108,6 +220,14 @@ function createMarkdownRenderer() {
     typographer: false,
     breaks: false
   });
+
+  md.block.ruler.before('fence', 'maths', mathsBlock, { alt: ['paragraph', 'blockquote', 'list'] });
+  md.inline.ruler.before('escape', 'maths', mathsInline);
+  md.renderer.rules.maths = (tokens, index, _options, env) => {
+    const { content, block, markup, map } = tokens[index];
+    const html = env.maths(content, block, markup);
+    return map ? `<p>${html}</p>\n` : html; // only the block rule sets map
+  };
 
   const defaultImageRenderer = md.renderer.rules.image || function(tokens, idx, options, env, self) {
     return self.renderToken(tokens, idx, options);
@@ -131,12 +251,14 @@ function createMarkdownRenderer() {
 
 const CHAT_MARKDOWN = createMarkdownRenderer();
 
-function markdownToHtml(markdown) {
+// maths says what to do with each formula: a function given its LaTeX, whether
+// it has its own line, and the text it came from. false leaves dollars alone.
+function markdownToHtml(markdown, maths = showFormula) {
   if (!CHAT_MARKDOWN) {
-    return '<p>[Markdown parser unavailable. Check the markdown-it dependency or use the Python tool.]</p>';
+    return '<p>[Markdown parser unavailable. Reload the page to try again.]</p>';
   }
 
-  return CHAT_MARKDOWN.render(markdown).trim();
+  return CHAT_MARKDOWN.render(markdown, { maths }).trim();
 }
 
 // Indent generated HTML for readability, except inside <pre>, where the
@@ -190,8 +312,8 @@ function wordStyles(styleName, colours) {
   };
 }
 
-function markdownToWordHtml(markdown, s) {
-  const html = markdownToHtml(markdown);
+function markdownToWordHtml(markdown, s, maths) {
+  const html = markdownToHtml(markdown, maths);
 
   return html
     .replace(/<p>/g, `<p style="${s.p}">`)
@@ -337,6 +459,22 @@ function chatCss(theme, colours) {
   font-style: italic;
 }
 
+.ai-chat-page .ai-chat-bubble math {
+  font-family: "Cambria Math", "STIX Two Math", "STIX Math", "Latin Modern Math", "Noto Sans Math", math;
+  font-size: 1.1em;
+}
+
+.ai-chat-page .ai-chat-bubble menclose {
+  border: 1px solid;
+  padding: 0.2em;
+}
+
+.ai-chat-page .ai-chat-bubble math[display="block"] {
+  margin: 0.3em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
 .ai-chat-page .ai-chat-bubble ul,
 .ai-chat-page .ai-chat-bubble ol {
   margin: 0 0 0.7em;
@@ -467,14 +605,14 @@ function wordCss(styleName) {
   return WORD_BROWSER_CSS[styleName] || WORD_BROWSER_CSS.default;
 }
 
-function renderChat(turns) {
+function renderChat(turns, maths) {
   const parts = turns.map(turn => {
     const label = escapeHtml(turn.label || (turn.role === 'user' ? 'User' : 'Chatbot'));
     const cls = turn.role === 'user' ? 'ai-chat-turn--user ai-chat-user' : 'ai-chat-turn--chatbot ai-chat-chatbot';
     return `    <section class="ai-chat-turn ${cls}">
 <div class="ai-chat-role">${label}</div>
 <div class="ai-chat-bubble">
-  ${indentHtml(markdownToHtml(turn.content), '        ')}
+  ${indentHtml(markdownToHtml(turn.content, maths), '        ')}
 </div>
     </section>`;
   });
@@ -488,7 +626,7 @@ ${parts.join('\n\n')}
 </div>`;
 }
 
-function renderWord(turns, styleName, colours) {
+function renderWord(turns, styleName, colours, maths) {
   const s = wordStyles(styleName, colours);
   const parts = turns.map(turn => {
     const label = escapeHtml(turn.label || (turn.role === 'user' ? 'User' : 'Chatbot'));
@@ -497,7 +635,7 @@ function renderWord(turns, styleName, colours) {
     return `  <div class="wt ${cls}" style="${s.turn}">
     <p class="wt-role" style="${roleStyle}">${label}</p>
     <div class="wt-body" style="${s.body}">
-${indentHtml(markdownToWordHtml(turn.content, s), '      ')}
+${indentHtml(markdownToWordHtml(turn.content, s, maths), '      ')}
     </div>
   </div>`;
   });

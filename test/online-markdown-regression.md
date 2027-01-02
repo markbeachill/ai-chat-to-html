@@ -19,7 +19,7 @@ Expected support:
 - local/non-portable image placeholders
 
 Expected limitation:
-- maths markup is included as plain text only. The apps do not render LaTeX/MathJax.
+- none at present
 
 Paste everything below into the app.
 
@@ -94,7 +94,7 @@ Here is a local/non-portable image:
 
 ![Local image](my-local-image.png)
 
-Math should currently remain plain text, not rendered:
+Math should show as formulas:
 
 Inline math: \(x^2 + y^2 = z^2\)
 

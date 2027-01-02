@@ -1,12 +1,9 @@
 # Test files
 
-`test_aichatprocess.py` checks the Python tool. From the repo root, run
-`python3 -m unittest discover test`.
-
 The apps are tested in `desktop/`: `npm run test:web` for the web app, in Chrome, and
 `npm test` for the desktop app.
 
-The rest of this folder is manual regression material for checking the converter the web and desktop apps share.
+This folder holds manual regression material for checking the converter the web and desktop apps share.
 
 ## `online-markdown-regression.md`
 
@@ -21,7 +18,7 @@ It is designed to catch common browser-parser failures, especially:
 - local image paths being preserved when they should become placeholders
 - multiple user/chatbot turns being merged incorrectly
 
-Maths markup is intentionally included only as a limitation check. The apps are not expected to render LaTeX/MathJax at this stage.
+The formulas near the end should show as maths.
 
 The generated chat wrapper should use `div.ai-chat-page`, not `main.ai-chat-page`, so snippets can be embedded safely inside pages that already have a `<main>` element.
 

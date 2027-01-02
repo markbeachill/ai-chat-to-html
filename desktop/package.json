@@ -1,7 +1,7 @@
 {
   "name": "ai-chat-to-html",
   "productName": "AI Chat to HTML",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Turn AI chats into web pages and Word documents",
   "author": "Mark Beachill",
   "license": "MIT",
@@ -22,6 +22,7 @@
     "@zip.js/zip.js": "2.39.0",
     "electron": "45.8.3",
     "electron-builder": "26.18.0",
+    "katex": "0.19.8",
     "playwright-core": "1.63.0"
   },
   "build": {

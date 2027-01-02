@@ -11,6 +11,7 @@ contextBridge.exposeInMainWorld('api', {
   deleteChat: call('chats:delete'),
   readClipboard: call('clip:read'),
   writeClipboard: call('clip:write'),
+  makeWord: call('word:make'),
   saveFile: call('file:save'),
   openSaved: call('file:openSaved'),
   chooseFolder: call('folder:choose')

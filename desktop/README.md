@@ -17,6 +17,7 @@ npm run dist -- --win portable --x64   # the single Windows .exe, from any syste
   are JSON files in the app's data folder.
 - `docs/web-app/web.js` does those same jobs in a browser.
 - `docs/web-app/exports.js` reads ChatGPT and Claude data exports in both.
+- `docs/web-app/equations.js` turns formulas into Word equations in both.
 - `npm run sync` also refreshes the libraries in `docs/lib/` from the versions in
   `package.json`, and the collector prompt. Commit what it changes there.
 

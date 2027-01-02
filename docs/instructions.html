@@ -66,14 +66,22 @@
         <tr><td>Save Word file</td><td>A .docx file to edit in Word. <a href="word.html">More about Word</a>.</td></tr>
         <tr><td>Copy for Word</td><td>The transcript with its formatting, to paste into a document you already have.</td></tr>
         <tr><td>Copy HTML</td><td>The chat and its styles, to paste into a page on your own website.</td></tr>
-        <tr><td>Save transcript</td><td>A plain .md file you can open again later, here or with the Python tool.</td></tr>
+        <tr><td>Save transcript</td><td>A plain .md file you can open again later.</td></tr>
       </table>
+
+      <h2 id="maths">Maths</h2>
+      <p>Formulas written in LaTeX show as proper formulas. That is how chatbots write them, so you usually don&rsquo;t need to do anything. It recognises <code>$&hellip;$</code> and <code>\(&hellip;\)</code> within a sentence, and <code>$$&hellip;$$</code> and <code>\[&hellip;\]</code> on a line of their own.</p>
+      <ul>
+        <li><strong>Save Word file</strong> makes them equations you can edit in Word.</li>
+        <li><strong>Copy for Word</strong> copies them as LaTeX, because Word can&rsquo;t read formulas from a browser.</li>
+        <li>If dollar signs in a chat about money come out wrong, turn off <strong>Show maths</strong> in Settings.</li>
+      </ul>
 
       <h2>Pictures</h2>
       <p>Pictures that a chat links to on the web are kept. Ones you pasted or uploaded to the chatbot can&rsquo;t be copied, so a short note marks where they were.</p>
 
       <h2 id="format">The transcript format</h2>
-      <p>You only need this if you write a transcript by hand or use the <a href="tool.html">Python tool</a>. Put a marker on its own line before each turn:</p>
+      <p>You only need this if you write a transcript by hand. Put a marker on its own line before each turn:</p>
       <pre><code># **[USER]**
 
 Can you explain this?
@@ -88,7 +96,7 @@ Yes. Here is the explanation.</code></pre>
   <footer class="site-foot">
     <div class="wrap">
       <span>AI Chat to HTML, free under the MIT licence.</span>
-      <span><a href="collector.html">Collector</a> &middot; <a href="styling.html">Styles</a> &middot; <a href="word.html">Word</a> &middot; <a href="tool.html">Python tool</a> &middot; <a href="about.html">About</a> &middot; <a href="https://github.com/markbeachill/ai-chat-to-html">GitHub</a></span>
+      <span><a href="collector.html">Collector</a> &middot; <a href="styling.html">Styles</a> &middot; <a href="word.html">Word</a> &middot; <a href="about.html">About</a> &middot; <a href="https://github.com/markbeachill/ai-chat-to-html">GitHub</a></span>
     </div>
   </footer>
 </body>
