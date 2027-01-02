@@ -11,6 +11,7 @@ on:
       - .github/workflows/build.yml
       - desktop/**
       - docs/lib/**
+      - docs/web-app/**
       - docs/example/**
       - test/**
       - aichatprocess.py
@@ -60,6 +61,9 @@ jobs:
         run: for app in dist/mac*/*.app; do codesign --verify --deep --strict --verbose=2 "$app"; done
       - name: Test the packaged app
         run: ${{ runner.os == 'Linux' && 'xvfb-run -a ' || '' }}npm run test:packaged
+      - name: Check docs/lib is up to date, then test the web app
+        if: runner.os == 'Linux'
+        run: git diff --exit-code ../docs/lib && npm run test:web
       - name: Check the portable .exe opens a window
         if: runner.os == 'Windows'
         shell: pwsh

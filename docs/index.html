@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AI Chat to HTML: convert AI chats to web pages or Word</title>
-  <meta name="description" content="Turn a saved ChatGPT, Claude or other AI chat into a clean chat-style web page or a transcript for Word. Convert online, in a desktop app or with a Python tool. Free, MIT licence.">
+  <meta name="description" content="Collect a ChatGPT, Claude or other AI chat, edit it turn by turn, choose the colours and save it as a web page or Word file. Use it in your browser or as a desktop app. Free.">
   <link rel="canonical" href="https://markbeachill.github.io/ai-chat-to-html/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="AI Chat to HTML">
   <meta property="og:url" content="https://markbeachill.github.io/ai-chat-to-html/">
   <meta property="og:title" content="AI Chat to HTML: convert AI chats to web pages or Word">
-  <meta property="og:description" content="Turn a saved ChatGPT, Claude or other AI chat into a clean chat-style web page or a transcript for Word. Convert online, in a desktop app or with a Python tool. Free, MIT licence.">
+  <meta property="og:description" content="Collect a ChatGPT, Claude or other AI chat, edit it turn by turn, choose the colours and save it as a web page or Word file. Use it in your browser or as a desktop app. Free.">
   <meta property="og:image" content="https://markbeachill.github.io/ai-chat-to-html/share-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -33,9 +33,9 @@
     },
     {
       "@type": "WebApplication",
-      "name": "AI Chat to HTML online converter",
-      "description": "Turn a saved ChatGPT, Claude or other AI chat into a clean chat-style web page or a transcript for Word. Convert online, in a desktop app or with a Python tool. Free, MIT licence.",
-      "url": "https://markbeachill.github.io/ai-chat-to-html/online-converter.html",
+      "name": "AI Chat to HTML web app",
+      "description": "Collect a ChatGPT, Claude or other AI chat, edit it turn by turn, choose the colours and save it as a web page or Word file. Use it in your browser or as a desktop app. Free.",
+      "url": "https://markbeachill.github.io/ai-chat-to-html/web-app/",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Any (in a web browser)",
       "license": "https://opensource.org/license/mit",
@@ -71,7 +71,7 @@
     {
       "@type": "SoftwareApplication",
       "name": "AI Chat to HTML Python tool",
-      "description": "Turn a saved ChatGPT, Claude or other AI chat into a clean chat-style web page or a transcript for Word. Convert online, in a desktop app or with a Python tool. Free, MIT licence.",
+      "description": "A command-line tool that turns marked AI chat transcripts into web pages and Word-friendly files.",
       "url": "https://markbeachill.github.io/ai-chat-to-html/tool.html",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Windows, macOS, Linux",
@@ -90,6 +90,7 @@
   ]
 }
 </script>
+  <link rel="icon" href="lib/icon.png">
   <link rel="stylesheet" href="site.css">
 </head>
 <body>
@@ -98,113 +99,115 @@
       <a class="brand" href="index.html">AI Chat <span>&rarr;</span> HTML</a>
       <nav class="nav">
         <a href="index.html" aria-current="page">Home</a>
-        <a href="instructions.html">Instructions</a>
-        <a href="app.html">App</a>
-        <a href="online-converter.html">Online</a>
-        <a href="tool.html">Python</a>
-        <a href="collector.html">Collector</a>
-        <a href="styling.html">Styles</a>
-        <a href="word.html">Word</a>
+        <a href="web-app/index.html">Web app</a>
+        <a href="app.html">Desktop app</a>
+        <a href="instructions.html">Guide</a>
+        <a href="download.html">Download</a>
       </nav>
     </div>
   </header>
 
   <main>
     <div class="wrap">
+      <p class="eyebrow">Free, for any AI chat</p>
+      <h1>Turn an AI chat into a clean web page or Word file.</h1>
+      <p class="lead">Collect the chat, edit it turn by turn, choose the colours and save it. Use it in your browser or install it. It&rsquo;s the same app either way.</p>
 
-      <p class="eyebrow">Three ways to convert</p>
-      <h1>Turn AI chats into HTML pages.</h1>
-      <p class="lead">Use the online converter for a quick paste-and-copy workflow, the desktop app to collect and edit a chat, or the Python tool for the command line.</p>
-
-      <div class="route-cards">
-        <section class="route-card route-card-primary">
-          <p class="eyebrow">Fastest route</p>
-          <h2>Do it online</h2>
-          <p>Paste your marked transcript, choose chat-style or Word-friendly HTML, preview the result, and copy the generated HTML.</p>
-          <a class="btn btn-primary" href="online-converter.html">Open online converter</a>
+      <div class="route-cards route-cards-pair">
+        <section class="route-card">
+          <p class="eyebrow">In your browser</p>
+          <h2>Web app</h2>
+          <p>Nothing to install. It works on a computer, a tablet or a phone, and is always the latest version.</p>
+          <a class="btn btn-primary" href="web-app/index.html">Open the web app</a>
         </section>
 
         <section class="route-card">
-          <p class="eyebrow">Most control</p>
-          <h2>Use the desktop app</h2>
-          <p>Collect a chat, edit it turn by turn and save a web page or Word file. It also opens ChatGPT and Claude exports.</p>
-          <a class="btn btn-ghost" href="app.html">See the app</a>
-        </section>
-
-        <section class="route-card">
-          <p class="eyebrow">Command line</p>
-          <h2>Use the Python tool</h2>
-          <p>Download the tool when you want repeatable file outputs, CSS templates, themes, and command-line control.</p>
-          <a class="btn btn-ghost" href="tool.html">Get the Python tool</a>
+          <p class="eyebrow">On your computer</p>
+          <h2>Desktop app</h2>
+          <p>For Windows, Mac and Linux. It works offline, and saves straight to the folder you choose.</p>
+          <a class="btn btn-primary" href="download.html">Download the desktop app</a>
         </section>
       </div>
 
-      <h2>What it produces</h2>
-      <p>The same marked transcript can become a styled chat page, a different visual theme, or a Word-friendly transcript.</p>
+      <img class="shot" src="app/editor.png" width="1280" height="800" alt="The editor: each turn of a chat in its own block on the left, and the finished web page with its colour choices on the right.">
 
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li>
+          <h3>Bring in a chat</h3>
+          <p>Use the <a href="collector.html">collector prompt</a> to have the chatbot write out the conversation, open a ChatGPT or Claude export, or paste any text.</p>
+        </li>
+        <li>
+          <h3>Edit it turn by turn</h3>
+          <p>Fix wording, switch speakers, and split, join, move or delete turns, with a live preview beside you.</p>
+        </li>
+        <li>
+          <h3>Style it and save it</h3>
+          <p>Pick a style, change any of its colours, then save a web page or a Word file.</p>
+        </li>
+      </ol>
+
+      <h2>What it makes</h2>
       <div class="output-gallery">
         <section class="gallery-card gallery-card-large">
           <div class="gallery-frame">
-            <iframe src="example/aichat.html" title="Default chat-style output preview" loading="lazy"></iframe>
+            <iframe src="example/app/default.html" title="A chat saved as a web page" loading="lazy"></iframe>
           </div>
           <div class="gallery-meta">
-            <h3>Chat-style HTML</h3>
-            <p>A complete HTML page styled like a generic AI chat window.</p>
-            <a href="example/aichat.html">Open example</a>
+            <h3>A web page</h3>
+            <p>One file that looks like a chat window. Open it, share it, or paste it into your own site.</p>
+            <a href="example/app/default.html">Open this example</a>
           </div>
         </section>
 
         <section class="gallery-card">
           <div class="gallery-frame gallery-frame-small">
-            <iframe src="example/themes/example-dark.html" title="Dark theme output preview" loading="lazy"></iframe>
+            <iframe src="example/app/own.html" title="The same chat with its own colours" loading="lazy"></iframe>
           </div>
           <div class="gallery-meta">
-            <h3>Themes</h3>
-            <p>Built-in styles such as dark, minimal and warm change the look without changing the transcript.</p>
-            <a href="styling.html">See styles</a>
+            <h3>In your colours</h3>
+            <p>Four built-in styles, each with colours you can change.</p>
+            <a href="styling.html">See the styles</a>
           </div>
         </section>
 
         <section class="gallery-card">
           <div class="gallery-frame gallery-frame-small">
-            <iframe src="example/word/word-default.html" title="Word-friendly output preview" loading="lazy"></iframe>
+            <iframe src="example/word/word-default.html" title="The same chat as a Word transcript" loading="lazy"></iframe>
           </div>
           <div class="gallery-meta">
-            <h3>Word-friendly HTML</h3>
-            <p>A cleaner transcript layout designed for copying into Word or another document editor.</p>
-            <a href="word.html">See Word output</a>
+            <h3>A Word file</h3>
+            <p>A tidy transcript you can edit, with each speaker labelled.</p>
+            <a href="word.html">About the Word version</a>
           </div>
         </section>
       </div>
 
-      <h2>The shared input format</h2>
-      <p>Every route can start from the same simple Markdown-style transcript. Use <code># **[USER]**</code> before user turns and <code># **[CHATBOT]**</code> before chatbot turns.</p>
-
-      <pre><code># **[USER]**
-
-Can you explain this?
-
-# **[CHATBOT]**
-
-Yes. Here is the explanation.</code></pre>
-
-      <div class="cards">
-        <div class="card">
-          <h3>Need a transcript?</h3>
-          <p>Copy and paste turns manually, or use the Collector Prompt to ask a chatbot to produce a draft transcript in the right format.</p>
-          <p style="margin-top:14px;"><a class="btn btn-ghost" href="collector.html">Use collector prompt</a></p>
-        </div>
-
-        <div class="card">
-          <h3>Want to edit as you go?</h3>
-          <p>The desktop app shows each turn as its own block, with a live preview, and needs no markers.</p>
-          <p style="margin-top:14px;"><a class="btn btn-ghost" href="app.html">Use the desktop app</a></p>
-        </div>
+      <h2>Web or desktop?</h2>
+      <p>The editor, collector, styles and export files are the same in both. These are the differences.</p>
+      <table>
+        <tr><th></th><th>Web app</th><th>Desktop app</th></tr>
+        <tr><th>To start</th><td>Open a link</td><td>Download about 130 MB, and accept a warning the first time</td></tr>
+        <tr><th>Runs on</th><td>Any recent browser, phones included</td><td>Windows, Mac and Linux</td></tr>
+        <tr><th>Without internet</th><td>Needs it to open</td><td>Works</td></tr>
+        <tr><th>Saves files to</th><td>Your browser&rsquo;s downloads</td><td>Any folder you choose</td></tr>
+        <tr><th>Keeps your chats and settings</th><td>In that browser, until you clear its data</td><td>In files on your computer</td></tr>
+        <tr><th>Linked pictures in Word files</th><td>Only from websites that allow it</td><td>Yes, if the picture is public</td></tr>
+      </table>
+      <div class="note">
+        <p><strong>Your chats stay with you.</strong> There is no account, and neither app uploads your chats. Pictures that a chat links to on the web are loaded from there.</p>
       </div>
 
-    
-
+      <h2>Lots of chats, or a script?</h2>
+      <p>The <a href="tool.html">Python tool</a> converts marked transcripts from the command line, for repeated or automated jobs.</p>
     </div>
   </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <span>AI Chat to HTML, free under the MIT licence.</span>
+      <span><a href="collector.html">Collector</a> &middot; <a href="styling.html">Styles</a> &middot; <a href="word.html">Word</a> &middot; <a href="tool.html">Python tool</a> &middot; <a href="about.html">About</a> &middot; <a href="https://github.com/markbeachill/ai-chat-to-html">GitHub</a></span>
+    </div>
+  </footer>
 </body>
 </html>

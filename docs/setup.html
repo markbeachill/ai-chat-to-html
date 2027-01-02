@@ -16,6 +16,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="AI Chat to HTML: turn AI chats into HTML pages">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="lib/icon.png">
   <link rel="stylesheet" href="site.css">
 </head>
 <body>
@@ -24,13 +25,10 @@
       <a class="brand" href="index.html">AI Chat <span>&rarr;</span> HTML</a>
       <nav class="nav">
         <a href="index.html">Home</a>
-        <a href="instructions.html">Instructions</a>
-        <a href="app.html">App</a>
-        <a href="online-converter.html">Online</a>
-        <a href="tool.html">Python</a>
-        <a href="collector.html">Collector</a>
-        <a href="styling.html">Styles</a>
-        <a href="word.html">Word</a>
+        <a href="web-app/index.html">Web app</a>
+        <a href="app.html">Desktop app</a>
+        <a href="instructions.html" aria-current="true">Guide</a>
+        <a href="download.html">Download</a>
       </nav>
     </div>
   </header>
@@ -39,8 +37,8 @@
     <div class="wrap">
       <p class="eyebrow">Getting set up</p>
       <h1>Setting up Python.</h1>
-      <p class="lead">The tool is a small Python program, so you need Python on
-        your computer to run it. This is a one-time setup, and it's free.</p>
+      <p class="lead">You only need this for the <a href="tool.html">Python tool</a>, not for the
+        web app or the desktop app. This is a one-time setup, and it's free.</p>
 
       <h2>What is Python?</h2>
       <p>Python is a widely used programming language. Many tools &mdash; including this
@@ -52,7 +50,7 @@
         To check, open a terminal (see below) and type:</p>
       <pre><code>python3 --version</code></pre>
       <p>If you see something like <code>Python 3.11.4</code>, you're ready &mdash; skip
-        to <a href="instructions.html">the instructions</a>. If you get an error
+        to <a href="tool.html">the Python tool page</a>. If you get an error
         or "command not found", install it using the steps below.</p>
 
       <h2>Installing it</h2>
@@ -92,8 +90,7 @@
       <p>The tool uses one small Python add-on. Once Python is installed, run this
         from the project folder to fetch it:</p>
       <pre><code>pip install -r requirements.txt</code></pre>
-      <p>That's the last setup step. From here, the
-        <a href="instructions.html">instructions</a> take over.</p>
+      <p>That's the last setup step. The <a href="tool.html">Python tool page</a> takes it from here.</p>
 
       <div class="note">
         <strong>Stuck?</strong> The official
@@ -102,15 +99,15 @@
       </div>
 
       <div class="actions">
-        <a class="btn btn-primary" href="instructions.html">Continue to the instructions</a>
+        <a class="btn btn-primary" href="tool.html">Back to the Python tool</a>
       </div>
     </div>
   </main>
 
   <footer class="site-foot">
     <div class="wrap">
-      <span>AI Chat to HTML &mdash; MIT licensed.</span>
-      <span><a href="about.html">About</a> &middot; <a href="markdown-guide.html">Markdown guide</a> &middot; <a href="https://github.com/markbeachill/ai-chat-to-html">GitHub</a></span>
+      <span>AI Chat to HTML, free under the MIT licence.</span>
+      <span><a href="collector.html">Collector</a> &middot; <a href="styling.html">Styles</a> &middot; <a href="word.html">Word</a> &middot; <a href="tool.html">Python tool</a> &middot; <a href="about.html">About</a> &middot; <a href="https://github.com/markbeachill/ai-chat-to-html">GitHub</a></span>
     </div>
   </footer>
 </body>

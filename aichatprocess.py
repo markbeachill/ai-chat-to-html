@@ -16,7 +16,7 @@ all work (case-insensitive). The marker must be a heading or sit on a line of
 its own, so a sentence or code block that merely mentions [USER] is left alone.
 
 The Markdown inside each turn is converted to HTML with markdown-it-py, the
-Python port of the library the online converter uses. Raw HTML in a transcript
+Python port of the library the web and desktop apps use. Raw HTML in a transcript
 is shown as text, never interpreted as page markup.
 
 No LaTeX/math handling: math written as plain text is left as plain text.
@@ -261,7 +261,7 @@ def _render_image(self, tokens, idx, options, env) -> str:
 
 
 def make_markdown_converter() -> "MarkdownIt":
-    # "js-default" has tables built in and matches the online converter.
+    # "js-default" has tables built in and matches the web and desktop apps.
     # html=False shows raw HTML as text and unsafe links (javascript:) are not
     # linked. breaks=True keeps single line breaks. A code block's language is
     # kept as a class so a highlighter can be added later.

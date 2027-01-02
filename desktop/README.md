@@ -1,20 +1,24 @@
 # Desktop app
 
-An Electron app around the converter the online page uses (`docs/lib/converter.js`).
-`npm run sync` copies that file and the collector prompt in; the other scripts run it for you.
+An Electron app around the same screens as the web app. They live in
+[`docs/web-app/`](../docs/web-app/), so edit them there. `npm run sync` copies
+them in, and the other scripts run it for you.
 
 ```bash
 npm install
 npm start          # run it
-npm test           # drive the real app
+npm test           # drive the real desktop app
+npm run test:web   # drive the web app in Chrome
 npm run dist       # build for this computer's system, into dist/
 npm run dist -- --win portable --x64   # the single Windows .exe, from any system
 ```
 
-- `main.js` has the windows, files, clipboard and saved data. Settings and chats
+- `main.js` has the windows, saving, clipboard and stored data. Settings and chats
   are JSON files in the app's data folder.
-- `exports.js` reads ChatGPT and Claude data exports.
-- `renderer/` is the interface.
+- `docs/web-app/web.js` does those same jobs in a browser.
+- `docs/web-app/exports.js` reads ChatGPT and Claude data exports in both.
+- `npm run sync` also refreshes the libraries in `docs/lib/` from the versions in
+  `package.json`, and the collector prompt. Commit what it changes there.
 
 ## Releasing
 

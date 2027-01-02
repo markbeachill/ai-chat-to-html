@@ -1,35 +1,18 @@
 // Reads the data exports ChatGPT and Claude let you download: a .zip, or a
 // conversations .json taken out of one.
-const fs = require('fs');
-const path = require('path');
-const yauzl = require('yauzl');
-
+// Needs zip.js loaded first. Zips are read in place, so the pictures that make
+// most exports large are never loaded.
 const IMAGE = '[Image present in original chat — not included]';
 const IS_CHATS = /(^|\/)conversations(-\d+)?\.json$/i;
 
-function readZip(file) {
-  return new Promise((resolve, reject) => {
-    yauzl.open(file, { lazyEntries: true }, (error, zip) => {
-      if (error) return reject(error);
-      const found = [];
-      zip.on('error', reject);
-      zip.on('end', () => resolve(found));
-      zip.on('entry', entry => {
-        if (!IS_CHATS.test(entry.fileName)) return zip.readEntry();
-        zip.openReadStream(entry, (streamError, stream) => {
-          if (streamError) return reject(streamError);
-          const chunks = [];
-          stream.on('data', chunk => chunks.push(chunk));
-          stream.on('error', reject);
-          stream.on('end', () => {
-            found.push(Buffer.concat(chunks).toString('utf8'));
-            zip.readEntry();
-          });
-        });
-      });
-      zip.readEntry();
-    });
-  });
+async function readZip(file) {
+  zip.configure({ useWebWorkers: false });
+  const reader = new zip.ZipReader(new zip.BlobReader(file));
+  const found = [];
+  for (const entry of await reader.getEntries()) {
+    if (IS_CHATS.test(entry.filename)) found.push(await entry.getData(new zip.TextWriter()));
+  }
+  return found;
 }
 
 // Editing a message or asking again leaves branches behind. Follow the one
@@ -109,13 +92,10 @@ function dateOf(chat) {
 }
 
 async function readExport(file) {
-  const texts = path.extname(file).toLowerCase() === '.zip'
-    ? await readZip(file) : [fs.readFileSync(file, 'utf8')];
+  const texts = /\.zip$/i.test(file.name) ? await readZip(file) : [await file.text()];
   const chats = texts.flatMap(text => JSON.parse(text.replace(/^\uFEFF/, '')))
     .filter(chat => chat && (chat.mapping || Array.isArray(chat.chat_messages)))
     .sort((a, b) => dateOf(b) - dateOf(a));
   if (!chats.length) throw new Error('No ChatGPT or Claude chats were found in that file.');
   return chats;
 }
-
-module.exports = { readExport, toTurns, dateOf };

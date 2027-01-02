@@ -71,7 +71,7 @@ body {
   border-bottom: 2px solid transparent;
 }
 .nav a:hover { color: var(--ink); }
-.nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+.nav a[aria-current] { color: var(--ink); border-bottom-color: var(--accent); }
 
 /* ---- type ---- */
 h1, h2, h3 { color: var(--ink); line-height: 1.18; letter-spacing: -0.025em; }
@@ -211,7 +211,6 @@ th { background: #f3f4f2; font-weight: 600; color: var(--ink); }
 
 @media (max-width: 560px) {
   h1 { font-size: 2rem; }
-  .nav { gap: 14px; }
   .nav a { font-size: 0.85rem; }
   main { padding: 40px 0 64px; }
 }
@@ -430,6 +429,7 @@ button.btn:disabled,
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   }
 }
+.route-cards-pair .route-card { padding: 28px; }
 .route-cards-compact {
   margin-top: 1em;
 }
@@ -921,6 +921,8 @@ button[hidden] {
   align-items: center;
   margin: 1rem 0;
 }
+
+@media (max-width: 560px) { .nav { column-gap: 12px; } }
 
 /* App screenshots */
 .shot { display: block; width: 100%; height: auto; margin: 1.8em 0; border: 1px solid var(--line, #d9d7d0); border-radius: 8px; }

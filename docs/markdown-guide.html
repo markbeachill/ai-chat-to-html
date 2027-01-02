@@ -16,6 +16,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="AI Chat to HTML: turn AI chats into HTML pages">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="lib/icon.png">
   <link rel="stylesheet" href="site.css">
 </head>
 <body>
@@ -24,13 +25,10 @@
       <a class="brand" href="index.html">AI Chat <span>&rarr;</span> HTML</a>
       <nav class="nav">
         <a href="index.html">Home</a>
-        <a href="instructions.html">Instructions</a>
-        <a href="app.html">App</a>
-        <a href="online-converter.html">Online</a>
-        <a href="tool.html">Python</a>
-        <a href="collector.html">Collector</a>
-        <a href="styling.html">Styles</a>
-        <a href="word.html">Word</a>
+        <a href="web-app/index.html">Web app</a>
+        <a href="app.html">Desktop app</a>
+        <a href="instructions.html" aria-current="true">Guide</a>
+        <a href="download.html">Download</a>
       </nav>
     </div>
   </header>
@@ -44,12 +42,14 @@
         &mdash; AI replies already come with them &mdash; but here's what they mean.</p>
 
       <h2>Where to edit it</h2>
-      <p>A transcript is just text, so any editor works, but a Markdown-aware
-        tool shows the formatting as you go.
+      <p>The <a href="web-app/index.html">web app</a> and <a href="app.html">desktop
+        app</a> have buttons for most of these, and show the result as you type.</p>
+      <p>A transcript is just text, so any other editor works too.
         <a href="https://www.libreoffice.org">LibreOffice Writer</a> is a good
         free choice: it works offline and keeps your files on your own computer,
         which is handy for anything private. Save the file as
-        <code>aichat.md</code> and the tool picks it up automatically.</p>
+        <code>aichat.md</code>, then open it in the app, or let the Python tool pick it
+        up automatically.</p>
 
       <h2>The symbols you'll see</h2>
       <table>
@@ -82,15 +82,15 @@
       <p>If your conversation includes formulae, you can have them typeset neatly.
         Write the maths in LaTeX between dollar signs &mdash; <code>$…$</code> for
         inline, <code>$$…$$</code> for a centred line &mdash; and convert with the
-        <code>--math</code> option:</p>
+        Python tool's <code>--math</code> option. The apps show it as ordinary text.</p>
       <pre><code>$$F = G\frac{m_1 m_2}{r^2}$$</code></pre>
       <p>This is optional and only affects the web page (the Word version shows
         the formula as plain text). Without <code>--math</code>, the dollar signs
         stay as ordinary text.</p>
 
       <h2>The two special lines</h2>
-      <p>The only thing this tool needs that ordinary Markdown doesn't is a line
-        marking each speaker. A heading or a line of its own with
+      <p>If you write a transcript by hand, it also needs a line marking each
+        speaker. A heading or a line of its own with
         <code>[USER]</code> or <code>[CHATBOT]</code> starts a new turn:</p>
       <pre><code># **[USER]**
 your message here
@@ -106,15 +106,15 @@ the reply here</code></pre>
         guide in the AI Personal Tutor Toolkit</a>.</p>
 
       <div class="actions">
-        <a class="btn btn-primary" href="instructions.html">Back to the instructions</a>
+        <a class="btn btn-primary" href="instructions.html">Back to the guide</a>
       </div>
     </div>
   </main>
 
   <footer class="site-foot">
     <div class="wrap">
-      <span>AI Chat to HTML &mdash; MIT licensed.</span>
-      <span><a href="about.html">About</a> · <a href="https://github.com/markbeachill/ai-chat-to-html">Source on GitHub</a></span>
+      <span>AI Chat to HTML, free under the MIT licence.</span>
+      <span><a href="collector.html">Collector</a> &middot; <a href="styling.html">Styles</a> &middot; <a href="word.html">Word</a> &middot; <a href="tool.html">Python tool</a> &middot; <a href="about.html">About</a> &middot; <a href="https://github.com/markbeachill/ai-chat-to-html">GitHub</a></span>
     </div>
   </footer>
 </body>

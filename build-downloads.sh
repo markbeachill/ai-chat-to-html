@@ -85,7 +85,7 @@ Useful options:
    --math                        render $...$ / $$...$$ maths (web page only)
    --help                        full list
 
-Online instructions, examples and styling gallery:
+Guide, examples and styles:
    https://markbeachill.github.io/ai-chat-to-html/
 EOF
 

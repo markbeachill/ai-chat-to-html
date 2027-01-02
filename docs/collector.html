@@ -3,19 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Conversation Collector &mdash; AI Chat to HTML</title>
-  <meta name="description" content="A prompt to paste at the end of an AI chat. It asks the AI for a transcript with the right markers, ready for the online converter or the Python tool.">
+  <title>Collector &mdash; AI Chat to HTML</title>
+  <meta name="description" content="A prompt to send at the end of an AI chat. The chatbot writes out the whole conversation, ready for the web app, desktop app or Python tool.">
   <link rel="canonical" href="https://markbeachill.github.io/ai-chat-to-html/collector.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="AI Chat to HTML">
   <meta property="og:url" content="https://markbeachill.github.io/ai-chat-to-html/collector.html">
-  <meta property="og:title" content="Conversation Collector &mdash; AI Chat to HTML">
-  <meta property="og:description" content="A prompt to paste at the end of an AI chat. It asks the AI for a transcript with the right markers, ready for the online converter or the Python tool.">
+  <meta property="og:title" content="Collector &mdash; AI Chat to HTML">
+  <meta property="og:description" content="A prompt to send at the end of an AI chat. The chatbot writes out the whole conversation, ready for the web app, desktop app or Python tool.">
   <meta property="og:image" content="https://markbeachill.github.io/ai-chat-to-html/share-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="AI Chat to HTML: turn AI chats into HTML pages">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="lib/icon.png">
   <link rel="stylesheet" href="site.css">
 </head>
 <body>
@@ -24,52 +25,44 @@
       <a class="brand" href="index.html">AI Chat <span>&rarr;</span> HTML</a>
       <nav class="nav">
         <a href="index.html">Home</a>
-        <a href="instructions.html">Instructions</a>
-        <a href="app.html">App</a>
-        <a href="online-converter.html">Online</a>
-        <a href="tool.html">Python</a>
-        <a href="collector.html" aria-current="page">Collector</a>
-        <a href="styling.html">Styles</a>
-        <a href="word.html">Word</a>
+        <a href="web-app/index.html">Web app</a>
+        <a href="app.html">Desktop app</a>
+        <a href="instructions.html" aria-current="true">Guide</a>
+        <a href="download.html">Download</a>
       </nav>
     </div>
   </header>
 
   <main>
     <div class="wrap">
-      <p class="eyebrow">Optional helper</p>
-      <h1>Conversation Collector Prompt</h1>
-      <p class="lead">Paste this prompt at the end of a chatbot conversation to ask the AI to produce a draft transcript using the correct markers. The result can be used with either the online converter or the Python tool.</p>
-      <div class="note">
-        <p><strong>Thinking sections:</strong> The collector prompt should ignore hidden reasoning, “thinking” sections, analysis, tool output, system/developer messages, and internal planning. Only visible user messages and final visible chatbot replies should become transcript turns.</p>
-      </div>
-
-
-      <div class="note">
-        <strong>Check the result.</strong> This is an assisted capture method. The transcript is produced by the chatbot, so it may miss turns or alter formatting. Review it before running the converter.
-      </div>
+      <p class="eyebrow">Collector</p>
+      <h1>Ask the chatbot to write out the chat.</h1>
+      <p class="lead">Send this prompt at the end of a conversation. The reply is the whole chat, marked with who said what, ready to bring into the app.</p>
 
       <h2>How to use it</h2>
       <ol class="steps">
         <li>
-          <h3>Finish the conversation</h3>
-          <p>Use the collector only after the conversation you want to capture is complete.</p>
+          <h3>Copy the prompt</h3>
+          <p>Use the button here, or <strong>Copy collector prompt</strong> on the start screen of the <a href="web-app/index.html">web app</a> or <a href="app.html">desktop app</a>. In the app you can also edit it and keep your own versions.</p>
         </li>
         <li>
-          <h3>Copy the prompt below</h3>
-          <p>Paste it into the same chat. The AI should return a marked transcript.</p>
+          <h3>Send it at the end of your chat</h3>
+          <p>It works in ChatGPT, Claude, Gemini or any other chatbot. Copy the whole reply.</p>
         </li>
         <li>
-          <h3>Save and check</h3>
-          <p>Copy the returned transcript into <code>aichat.md</code>, then check the turns, code blocks, links and image placeholders before converting.</p>
+          <h3>Bring the reply back</h3>
+          <p>Press <strong>Paste the reply</strong> in the app. For the <a href="tool.html">Python tool</a>, save it as <code>aichat.md</code>.</p>
         </li>
       </ol>
 
-      <h2>Copy the collector prompt</h2>
-      <p>The box is scrollable, but the button copies the whole prompt.</p>
+      <div class="note">
+        <strong>Check the result.</strong> The chatbot writes this transcript, so it can miss turns or change wording, especially in a long chat. For an exact copy, open a ChatGPT or Claude <a href="instructions.html">export</a> in the app instead.
+      </div>
+
+      <h2>The prompt</h2>
       <div class="actions">
         <button class="btn btn-primary" type="button" id="copy-collector">Copy collector prompt</button>
-        <a class="btn btn-ghost" href="conversation-collector-prompt.md">Open prompt file</a>
+        <a class="btn btn-ghost" href="conversation-collector-prompt.md">Open as a file</a>
       </div>
 
       <div style="max-height: 24rem; overflow: auto; border-radius: var(--radius); border: 1px solid var(--line-strong); margin: 1.2em 0;">
@@ -124,28 +117,20 @@ Continue until the conversation has been reproduced.
 </code></pre>
       </div>
 
-      <h2>Image handling</h2>
-      <p>The collector prompt asks the AI to preserve external Markdown image links, such as <code>![alt text](https://example.com/image.png)</code>. Pasted images, uploads, screenshots, attachments, local files and internal chatbot-hosted images are not portable, so the prompt asks for a plain placeholder instead.</p>
-
-      <h2>Where this fits</h2>
-      <p>You can either collect the transcript manually, or use this prompt as a shortcut. Either way, the result should be a Markdown transcript using <code># **[USER]**</code> and <code># **[CHATBOT]**</code>, ready to edit and convert.</p>
-
-      <div class="actions">
-        <a class="btn btn-primary" href="instructions.html">Back to the instructions</a>
-        <a class="btn btn-ghost" href="reference.html">See the reference</a>
-      </div>
+      <h2>What it leaves out</h2>
+      <p>The prompt asks for only what you and the chatbot said. It leaves out hidden reasoning, &ldquo;thinking&rdquo; sections, tool output and system messages.</p>
+      <p>Pictures with a web address are kept. Pasted or uploaded ones can&rsquo;t be, so a short note marks where they were.</p>
     </div>
-  <section class="card"><h2>Collector exclusion rule</h2><p>Do not include hidden reasoning, “thinking” sections, analysis, tool output, system messages, developer messages, or internal planning as transcript turns. If the interface shows a separate thinking/reasoning section, ignore it. Only include the final visible chatbot response as `# **[CHATBOT]**`.</p></section>
-</main>
+  </main>
 
   <footer class="site-foot">
     <div class="wrap">
-      <span>AI Chat to HTML &mdash; MIT licensed.</span>
-      <span><a href="about.html">About</a> &middot; <a href="markdown-guide.html">Markdown guide</a> &middot; <a href="https://github.com/markbeachill/ai-chat-to-html">GitHub</a></span>
+      <span>AI Chat to HTML, free under the MIT licence.</span>
+      <span><a href="collector.html">Collector</a> &middot; <a href="styling.html">Styles</a> &middot; <a href="word.html">Word</a> &middot; <a href="tool.html">Python tool</a> &middot; <a href="about.html">About</a> &middot; <a href="https://github.com/markbeachill/ai-chat-to-html">GitHub</a></span>
     </div>
   </footer>
 
-  <script>
+<script>
     const copyButton = document.getElementById('copy-collector');
     const promptBox = document.getElementById('collector-prompt');
     copyButton.addEventListener('click', async () => {

@@ -3,19 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Instructions &mdash; AI Chat to HTML</title>
-  <meta name="description" content="How to prepare an AI chat for conversion: save it as a marked Markdown transcript, check it, then convert it online or with the Python tool.">
+  <title>Guide &mdash; AI Chat to HTML</title>
+  <meta name="description" content="How to collect an AI chat, edit it turn by turn, choose its style and colours, and save it as a web page or Word file.">
   <link rel="canonical" href="https://markbeachill.github.io/ai-chat-to-html/instructions.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="AI Chat to HTML">
   <meta property="og:url" content="https://markbeachill.github.io/ai-chat-to-html/instructions.html">
-  <meta property="og:title" content="Instructions &mdash; AI Chat to HTML">
-  <meta property="og:description" content="How to prepare an AI chat for conversion: save it as a marked Markdown transcript, check it, then convert it online or with the Python tool.">
+  <meta property="og:title" content="Guide &mdash; AI Chat to HTML">
+  <meta property="og:description" content="How to collect an AI chat, edit it turn by turn, choose its style and colours, and save it as a web page or Word file.">
   <meta property="og:image" content="https://markbeachill.github.io/ai-chat-to-html/share-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="AI Chat to HTML: turn AI chats into HTML pages">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="lib/icon.png">
   <link rel="stylesheet" href="site.css">
 </head>
 <body>
@@ -24,69 +25,71 @@
       <a class="brand" href="index.html">AI Chat <span>&rarr;</span> HTML</a>
       <nav class="nav">
         <a href="index.html">Home</a>
-        <a href="instructions.html" aria-current="page">Instructions</a>
-        <a href="app.html">App</a>
-        <a href="online-converter.html">Online</a>
-        <a href="tool.html">Python</a>
-        <a href="collector.html">Collector</a>
-        <a href="styling.html">Styles</a>
-        <a href="word.html">Word</a>
+        <a href="web-app/index.html">Web app</a>
+        <a href="app.html">Desktop app</a>
+        <a href="instructions.html" aria-current="page">Guide</a>
+        <a href="download.html">Download</a>
       </nav>
     </div>
   </header>
 
   <main>
     <div class="wrap">
-      <p class="eyebrow">Instructions</p>
-      <h1>Prepare once, convert your way.</h1>
-      <p class="lead">The main preparation step is the same whether you convert online or use the Python tool: create a marked Markdown transcript and check it before conversion.</p>
+      <p class="eyebrow">Guide</p>
+      <h1>From a chat to a finished page.</h1>
+      <p class="lead">These steps are the same in the <a href="web-app/index.html">web app</a> and the <a href="app.html">desktop app</a>.</p>
 
-      <div class="note">
-        <p><strong>Using the <a href="app.html">desktop app</a>?</strong> It takes you through these steps on screen, and you don't need to type any markers.</p>
-      </div>
+      <h2>1. Bring in your chat</h2>
+      <p>Pick whichever suits the chat you have.</p>
+      <ul>
+        <li><strong>With the collector.</strong> Press <strong>Copy collector prompt</strong>, send it at the end of your chat, copy the whole reply, then press <strong>Paste the reply</strong>. You can edit the prompt and keep your own versions. <a href="collector.html">More about the collector</a>.</li>
+        <li><strong>From a ChatGPT or Claude export.</strong> Ask either service for your data with its Export data option. Open the .zip it sends you with <strong>Open a file</strong>, and pick a chat.</li>
+        <li><strong>From anything else.</strong> Paste any text, open a .txt or .md transcript, or start blank.</li>
+      </ul>
 
-      <h2>1. Capture the conversation</h2>
-      <p>You can copy and paste each turn manually, or use the <a href="collector.html">Conversation Collector Prompt</a> at the end of a chat to create a draft transcript.</p>
+      <h2>2. Check and edit it</h2>
+      <p>Each turn is its own block. Click one to edit its text. You can also:</p>
+      <ul>
+        <li>click the speaker&rsquo;s name to switch between the user and the chatbot</li>
+        <li>click where the speaker changes and press <strong>Split here</strong></li>
+        <li>join, move, add or delete turns, and undo any of it.</li>
+      </ul>
+      <p><strong>Worth checking</strong> lists likely problems, such as a missing turn. Text formatting uses Markdown. The buttons add it for you, and the <a href="markdown-guide.html">Markdown guide</a> explains the symbols.</p>
 
-      <h2>2. Mark the turns</h2>
-      <p>Use the exact turn markers below. Put the marker on its own line before the relevant message.</p>
+      <h2>3. Choose how it looks</h2>
+      <p>Switch the preview between <strong>Web page</strong> and <strong>Word</strong>, and pick a style for each. Press <strong>Colours</strong> to change any colour in that style. Put your own names for the speakers in Settings. <a href="styling.html">See the styles</a>.</p>
 
+      <h2>4. Save it</h2>
+      <table>
+        <tr><th>Button</th><th>What you get</th></tr>
+        <tr><td>Save web page</td><td>One .html file with its styles inside, which opens in any browser.</td></tr>
+        <tr><td>Save Word file</td><td>A .docx file to edit in Word. <a href="word.html">More about Word</a>.</td></tr>
+        <tr><td>Copy for Word</td><td>The transcript with its formatting, to paste into a document you already have.</td></tr>
+        <tr><td>Copy HTML</td><td>The chat and its styles, to paste into a page on your own website.</td></tr>
+        <tr><td>Save transcript</td><td>A plain .md file you can open again later, here or with the Python tool.</td></tr>
+      </table>
+
+      <h2>Pictures</h2>
+      <p>Pictures that a chat links to on the web are kept. Ones you pasted or uploaded to the chatbot can&rsquo;t be copied, so a short note marks where they were.</p>
+
+      <h2 id="format">The transcript format</h2>
+      <p>You only need this if you write a transcript by hand or use the <a href="tool.html">Python tool</a>. Put a marker on its own line before each turn:</p>
       <pre><code># **[USER]**
 
-Paste the user's message here.
+Can you explain this?
 
 # **[CHATBOT]**
 
-Paste the chatbot's response here.</code></pre>
-
-      <h2>3. Edit the transcript</h2>
-      <p>Tidy the wording, remove unwanted material, and check code blocks, links, lists, headings and image references. The transcript is still ordinary text, so this is the easiest stage for content editing.</p>
-
-      <h2>4. Choose how to convert</h2>
-      <div class="route-cards route-cards-compact">
-        <section class="route-card route-card-primary">
-          <h3>Convert online</h3>
-          <p>Paste the transcript into the online converter, choose an output type, preview it, and copy the HTML.</p>
-          <a class="btn btn-primary" href="online-converter.html">Use online converter</a>
-        </section>
-
-        <section class="route-card">
-          <h3>Use the desktop app</h3>
-          <p>Edit the chat turn by turn with a live preview, then save a web page or Word file.</p>
-          <a class="btn btn-ghost" href="app.html">Use the app</a>
-        </section>
-
-        <section class="route-card">
-          <h3>Use the Python tool</h3>
-          <p>Download the tool and run it locally to create files such as <code>aichat.html</code>, <code>aichat.css</code>, and optional Word-friendly HTML.</p>
-          <a class="btn btn-ghost" href="tool.html">Use Python tool</a>
-        </section>
-      </div>
-
-      <h2>Image handling</h2>
-      <p>External Markdown image links can be preserved. Local, pasted, uploaded, internal, or non-portable images are not included as reusable images and should be represented with a clear placeholder.</p>
-
+Yes. Here is the explanation.</code></pre>
+      <p>The <a href="example.html">worked example</a> shows a whole transcript and the page it makes.</p>
     </div>
   </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <span>AI Chat to HTML, free under the MIT licence.</span>
+      <span><a href="collector.html">Collector</a> &middot; <a href="styling.html">Styles</a> &middot; <a href="word.html">Word</a> &middot; <a href="tool.html">Python tool</a> &middot; <a href="about.html">About</a> &middot; <a href="https://github.com/markbeachill/ai-chat-to-html">GitHub</a></span>
+    </div>
+  </footer>
 </body>
 </html>
