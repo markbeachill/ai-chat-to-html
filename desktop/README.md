@@ -27,4 +27,7 @@ Raise `version` in `package.json` and merge to `main`. The build in
 `.github/workflows/build.yml` tests the app on all three systems, makes a GitHub
 release and puts the new links on the website's download page.
 
+Updates to Electron and other packages merge and release by themselves, at most once a
+month: see [automatic updates](../.github/automatic-updates.md).
+
 Builds are not signed, so Windows and macOS warn people the first time they open one.

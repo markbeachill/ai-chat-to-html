@@ -5,6 +5,8 @@ Turn an AI chat into a clean web page or Word file. Collect the chat, edit it tu
 - **[Open the web app](https://markbeachill.github.io/ai-chat-to-html/web-app/)**: nothing to install.
 - **[Download the desktop app](https://markbeachill.github.io/ai-chat-to-html/download.html)**: the same app for Windows, Mac and Linux, which works offline.
 
+New versions come out regularly. The web app updates itself. The desktop app doesn't, and doesn't tell you about new versions, so look at the download page now and then and install the new one over the old.
+
 [Website](https://markbeachill.github.io/ai-chat-to-html/) · [Guide](https://markbeachill.github.io/ai-chat-to-html/instructions.html) · [Styles](https://markbeachill.github.io/ai-chat-to-html/styling.html) · [Collector](https://markbeachill.github.io/ai-chat-to-html/collector.html)
 
 ## The web and desktop apps
@@ -50,6 +52,8 @@ ai-chat-to-html/
 ├── conversation-collector-prompt.md  The collector prompt
 ├── desktop/               The desktop app (Electron), and the tests for both apps
 ├── test/                  A Markdown file for checking the converter by hand
+├── AGENTS.md              Instructions for AI assistants
+├── .github/               Builds, tests, and automatic-updates.md: how packages stay up to date
 ├── build-demos.js         Regenerates the site's example pages
 ├── build-download-page.py Puts a new app version on the download page
 └── docs/                  The project website (served by GitHub Pages)
