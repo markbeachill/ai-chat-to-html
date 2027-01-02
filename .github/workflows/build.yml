@@ -108,7 +108,7 @@ jobs:
           fi
           # Checked separately, so a re-run finishes a release that stopped half way.
           grep -q "/download/v$version/" docs/download.html || python3 build-download-page.py "$version" built
-      - run: ./build-downloads.sh
+      - run: bash build-downloads.sh
       - name: Update the website
         run: |
           git add docs/download.html docs/downloads
