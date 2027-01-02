@@ -58,7 +58,15 @@ const claude = [{
   const open = name => app.evaluate(({ dialog }, file) => {
     dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [file] });
   }, path.join(tmp, name));
-  const turns = () => page.evaluate(() => chat.turns.map(t => [t.role, t.content]));
+  const turns = () => page.evaluate(() => (chat ? chat.turns.map(t => [t.role, t.content]) : []));
+  // Opening a chat takes a moment, so wait for its turns rather than reading them at once.
+  const opened = async expected => {
+    for (let i = 0; i < 50; i += 1) {
+      if (JSON.stringify(await turns()) === JSON.stringify(expected)) return;
+      await page.waitForTimeout(200);
+    }
+    assert.deepEqual(await turns(), expected);
+  };
 
   const ready = () => page.locator('#goStart[aria-current]').waitFor(); // set once the settings have loaded
   await ready();
@@ -135,6 +143,7 @@ const claude = [{
     .then(items => items[0].getType('text/html')).then(blob => blob.text())), /word-transcript/);
 
   // Everything is still there after a restart.
+  const before = await turns();
   await app.close();
   app = await launch();
   page = await app.firstWindow();
@@ -144,23 +153,22 @@ const claude = [{
   assert.equal(await page.inputValue('#theme'), 'dark');
   assert.equal(await page.locator('#promptPick option:checked').textContent(), 'Short');
   await page.getByRole('button', { name: /^My: chat\?/ }).click();
-  assert.equal((await turns()).length, 2);
+  await opened(before);
 
   // Without the collector: plain text, a copied ChatGPT page, a file.
   await click('Start');
   await clip('just some words');
   await click('Paste any text');
-  assert.deepEqual(await turns(), [['user', 'just some words']]);
+  await opened([['user', 'just some words']]);
   await click('Start');
   await clip('You said:\nhi\nChatGPT said:\nhello');
   await click('Paste any text');
-  assert.deepEqual(await turns(), [['user', 'hi'], ['chatbot', 'hello']]);
+  await opened([['user', 'hi'], ['chatbot', 'hello']]);
   fs.writeFileSync(path.join(tmp, 'café.txt'), Buffer.from('\uFEFF[USER]\ncafé', 'utf16le'));
   await open('café.txt');
   await click('Start');
   await click('Open a file');
-  await page.getByText('Opened 1 turn').waitFor();
-  assert.deepEqual(await turns(), [['user', 'café']]);
+  await opened([['user', 'café']]);
 
   // Exports, zipped as they arrive.
   const zip = new JSZip();
@@ -168,7 +176,7 @@ const claude = [{
   zip.file('conversations-000.json', JSON.stringify(gpt));
   zip.file('conversations-001.json', JSON.stringify(claude));
   fs.writeFileSync(path.join(tmp, 'export.zip'), await zip.generateAsync({ type: 'nodebuffer' }));
-  const pick = async title => {
+  const pick = async (title, expected) => {
     await click('Start');
     await open('export.zip');
     await click('Open a file');
@@ -176,11 +184,11 @@ const claude = [{
     await shot('pick');
     await page.fill('#search', title.slice(0, 3));
     await page.getByRole('button', { name: new RegExp(`^${title}`) }).click();
-    return turns();
+    await opened(expected);
   };
-  assert.deepEqual(await pick('Gravity'), [['user', 'second wording'], ['chatbot', 'It falls.'],
+  await pick('Gravity', [['user', 'second wording'], ['chatbot', 'It falls.'],
     ['user', '[Image present in original chat — not included]\n\nAnd this?'], ['chatbot', 'An apple.']]);
-  assert.deepEqual(await pick('Poem'),
+  await pick('Poem',
     [['user', 'Write one\n\n[File in original chat, not included: a.pdf]'], ['chatbot', 'Roses']]);
   fs.writeFileSync(path.join(tmp, 'bad.json'), '{}');
   await click('Start');
